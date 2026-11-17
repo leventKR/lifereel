@@ -1,0 +1,881 @@
+{
+  "@@locale": "en",
+  "appTitle": "LifeReel",
+  "settingsTitle": "Settings",
+  "cancel": "Cancel",
+  "continueButton": "Continue",
+  "continueAction": "Continue",
+  "back": "Back",
+  "goBack": "Go Back",
+  "create": "Create",
+  "save": "Save",
+  "add": "Add",
+  "delete": "Delete",
+  "replace": "Replace",
+  "retry": "Try Again",
+  "shareFilm": "Share Film",
+  "recreateFilm": "Recreate",
+  "createFilm": "Create Film",
+  "tapPosterToWatch": "Tap the poster to watch",
+  "processing": "Processing…",
+  "later": "Later",
+  "review": "Review",
+  "versionLabel": "LifeReel v{version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "filmStepSemantics": "Film step: {stepLabel} ({currentStep}/{totalSteps})",
+  "@filmStepSemantics": {
+    "placeholders": {
+      "stepLabel": {
+        "type": "String"
+      },
+      "currentStep": {
+        "type": "int"
+      },
+      "totalSteps": {
+        "type": "int"
+      }
+    }
+  },
+  "channelDefaultName": "My Life",
+  "language": "Language",
+  "english": "English",
+  "turkish": "Turkish",
+  "today": "Today",
+  "films": "Films",
+  "active": "Active",
+  "none": "None",
+  "yearly": "Yearly",
+  "monthly": "Monthly",
+  "bestValue": "Best value",
+  "plusLabel": "Plus",
+
+  "onboardingSkip": "Skip",
+  "onboardingStartToday": "Start today",
+  "onboardingTagline": "One second every day.",
+  "onboardingDayTitle": "One day. One second.",
+  "onboardingDayBody": "Pick a photo or video,\nslide the 1-sec window, and save.",
+  "onboardingMonthTitle": "Your film is ready at the end of the month.",
+  "onboardingMonthBody": "Missing days are skipped.\nThe film still gets made.",
+  "onboardingPlusTeaser": "Annual film, background music, and high-quality export.",
+
+  "settingsAppearance": "Appearance",
+  "settingsLayoutMonth": "Month",
+  "settingsLayoutList": "List",
+  "settingsLayoutHintMonth": "Single month. Short labels scroll horizontally.",
+  "settingsLayoutHintYear": "Months stack vertically with days visible.",
+  "settingsChannelView": "Channel View",
+  "settingsChannelViewName": "Name",
+  "settingsChannelViewAvatar": "Avatar",
+  "settingsChannelViewNameHint": "Channel buttons show the channel name as text.",
+  "settingsChannelViewAvatarHint": "Channel buttons show a profile image or initial.",
+  "settingsTheme": "Theme",
+  "settingsThemeDark": "Dark",
+  "settingsThemeLight": "Light",
+  "settingsSubscription": "Subscription",
+  "settingsPlusActive": "LifeReel Plus (Active)",
+  "settingsUpgradeToPlus": "Upgrade to LifeReel Plus",
+  "settingsDeveloper": "Developer",
+  "settingsShowOnboarding": "Show onboarding again",
+  "settingsAddDemoDays": "Add demo days",
+  "settingsMotorPoc": "Engine PoC",
+  "settingsUnlockPlus": "Unlock Plus",
+  "settingsLockFeatures": "Lock features",
+  "plusReasonDiscoverBenefits": "Discover all Plus benefits",
+  "seedStarting": "Starting…",
+
+  "calendarYearFilmUnavailableTitle": "{year} Annual Film Is Not Ready",
+  "@calendarYearFilmUnavailableTitle": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarYearFilmUnavailableBody": "To create an annual film, at least 1 monthly film from this year must already be created.",
+  "calendarYearFilmUnavailableHint": "There isn't a ready monthly film for {year} yet. You need to create monthly films first.",
+  "@calendarYearFilmUnavailableHint": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarCreateMonthFilmCta": "Create {monthName} Film",
+  "@calendarCreateMonthFilmCta": {
+    "placeholders": {
+      "monthName": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarAddSecondToday": "Add a Second to Today",
+  "calendarAddSecondTodayLower": "Add a second to today",
+  "calendarEmptyMonthTitle": "{monthName} Is Empty",
+  "@calendarEmptyMonthTitle": {
+    "placeholders": {
+      "monthName": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarEmptyMonthBody": "To create a monthly film, at least 1 day in this month must be filled.",
+  "calendarEmptyMonthHint": "You haven't saved a moment yet. You can start right now by adding one second for today.",
+  "calendarEmptyChannelHint": "This channel is empty. Add one second from today.",
+  "calendarMonthFilmMenuItem": "Monthly film ({monthName})",
+  "@calendarMonthFilmMenuItem": {
+    "placeholders": {
+      "monthName": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarYearFilmMenuItem": "{year} annual film",
+  "@calendarYearFilmMenuItem": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarBannerJobMessage": "{dayId} · {message}",
+  "@calendarBannerJobMessage": {
+    "placeholders": {
+      "dayId": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "dayCellFutureBlocked": "You can't add moments to future days.",
+  "dayCellSemanticsFuture": "{dayLabel}, not here yet",
+  "@dayCellSemanticsFuture": {
+    "placeholders": {
+      "dayLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "dayCellSemanticsSaved": "{dayLabel}, moment saved",
+  "@dayCellSemanticsSaved": {
+    "placeholders": {
+      "dayLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "dayCellSemanticsTodayEmpty": "{dayLabel}, empty today",
+  "@dayCellSemanticsTodayEmpty": {
+    "placeholders": {
+      "dayLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "dayCellSemanticsEmpty": "{dayLabel}, empty day",
+  "@dayCellSemanticsEmpty": {
+    "placeholders": {
+      "dayLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "channelBarManage": "Channels",
+
+  "monthJanuary": "January",
+  "monthFebruary": "February",
+  "monthMarch": "March",
+  "monthApril": "April",
+  "monthMay": "May",
+  "monthJune": "June",
+  "monthJuly": "July",
+  "monthAugust": "August",
+  "monthSeptember": "September",
+  "monthOctober": "October",
+  "monthNovember": "November",
+  "monthDecember": "December",
+  "monthShortJanuary": "Jan",
+  "monthShortFebruary": "Feb",
+  "monthShortMarch": "Mar",
+  "monthShortApril": "Apr",
+  "monthShortMay": "May",
+  "monthShortJune": "Jun",
+  "monthShortJuly": "Jul",
+  "monthShortAugust": "Aug",
+  "monthShortSeptember": "Sep",
+  "monthShortOctober": "Oct",
+  "monthShortNovember": "Nov",
+  "monthShortDecember": "Dec",
+  "weekdayMondayShort": "Mo",
+  "weekdayTuesdayShort": "Tu",
+  "weekdayWednesdayShort": "We",
+  "weekdayThursdayShort": "Th",
+  "weekdayFridayShort": "Fr",
+  "weekdaySaturdayShort": "Sa",
+  "weekdaySundayShort": "Su",
+  "dateMonthYearFormat": "{monthName} {year}",
+  "@dateMonthYearFormat": {
+    "placeholders": {
+      "monthName": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "dateDayMonthYearFormat": "{day} {monthName} {year}",
+  "@dateDayMonthYearFormat": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "monthName": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "dateDayMonthFormat": "{day} {monthName}",
+  "@dateDayMonthFormat": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "monthName": {
+        "type": "String"
+      }
+    }
+  },
+  "dateDayShortMonthFormat": "{day} {monthName}",
+  "@dateDayShortMonthFormat": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "monthName": {
+        "type": "String"
+      }
+    }
+  },
+
+  "channelsManageTitle": "Manage Channels",
+  "channelsCreateTitle": "Add New Channel",
+  "channelsEditTitle": "Edit Channel",
+  "channelsEditHint": "Tap a channel to edit its name, avatar, or color.",
+  "channelsCreateButton": "Create New Channel",
+  "channelsUpdateMessage": "Channel {channelName} updated",
+  "@channelsUpdateMessage": {
+    "placeholders": {
+      "channelName": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsDeleteMinOne": "At least one channel must exist.",
+  "channelsDeleteConfirmTitle": "Delete {channelName}?",
+  "@channelsDeleteConfirmTitle": {
+    "placeholders": {
+      "channelName": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsDeleteConfirmBody": "All saved moments and video clips in this channel will be deleted from your device.",
+  "channelsDeletedMessage": "Channel {channelName} deleted",
+  "@channelsDeletedMessage": {
+    "placeholders": {
+      "channelName": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsActiveBadge": "Active",
+  "channelsMomentCount": "{count} moments saved",
+  "@channelsMomentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channelsEditTooltip": "Edit Channel",
+  "channelsDefaultBadge": "Default",
+  "channelsDeleteTooltip": "Delete Channel",
+  "channelsAvatarPickGallery": "Choose from Gallery",
+  "channelsAvatarPickCamera": "Take with Camera",
+  "channelsAvatarRemove": "Remove Avatar",
+  "channelsAvatarTapHint": "Tap to change avatar",
+  "channelsNameLabel": "Channel Name",
+  "channelsNameHint": "e.g. Family, Travel, Sports",
+  "channelsColorLabel": "Channel Color",
+  "channelsCreatePlusReason": "Plus for a new channel",
+
+  "addMomentPickTitle": "Choose one second",
+  "addMomentPickBody": "Photos share 1 second. For video, you slide the 1-second window.",
+  "addMomentGalleryVideoTitle": "Video from Gallery",
+  "addMomentGalleryVideoSubtitle": "Trim 1 sec",
+  "addMomentGalleryPhotoTitle": "Photo from Gallery",
+  "addMomentGalleryPhotoSubtitle": "1-5 photos",
+  "addMomentCameraVideoTitle": "Record Video",
+  "addMomentCameraVideoSubtitle": "Camera",
+  "addMomentCameraPhotoTitle": "Take Photo",
+  "addMomentCameraPhotoSubtitle": "Camera",
+  "addMomentSaveSingle": "Save This Moment",
+  "addMomentSaveMultiple": "Save Photos",
+  "addMomentVideoTooShort": "Video must be at least 1 second",
+  "addMomentPhotoCountShared": "{count} photos · {seconds} sec shared",
+  "@addMomentPhotoCountShared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "addMomentDurationLabel": "Clip length",
+  "addMomentDurationPlusHint": "1 sec is free · longer moments with Plus",
+  "addMomentDurationSeconds": "{seconds} s",
+  "@addMomentDurationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "plusReasonClipDuration": "Plus for longer moments",
+  "addMomentReorderPhotos": "Drag & Reorder",
+  "addMomentPhotoPickError": "Photo could not be selected.",
+  "addMomentVideoOpenError": "Video could not be opened.",
+
+  "momentReplaceTitle": "Replace {when}?",
+  "@momentReplaceTitle": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "momentDeleteTitle": "Delete {when}?",
+  "@momentDeleteTitle": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+
+  "filmStepCheck": "Check",
+  "filmStepMusic": "Music",
+  "filmStepCreate": "Create",
+  "filmStepMonths": "Months",
+  "filmBackgroundContinueInfo": "Even if you close the app, merging continues in the background and you'll be notified when it completes.",
+  "filmBackgroundContinueInfoIos": "Keep LifeReel open until the film is ready. If you leave the app for long, you may need to create it again.",
+  "filmRenderQueueError": "Film could not be queued",
+  "filmRenderFailedTitle": "Film Could Not Be Created",
+  "filmRenderFailedMessage": "Something went wrong while creating the film.",
+
+  "monthFilmReadyUpsellTitle": "Your film is ready",
+  "monthFilmReadyUpsellBody": "Get Plus to remove the watermark and add music.",
+  "monthFilmTitleReady": "{monthName} film is ready",
+  "@monthFilmTitleReady": {
+    "placeholders": {
+      "monthName": {
+        "type": "String"
+      }
+    }
+  },
+  "monthFilmTitlePlain": "{monthName} film",
+  "@monthFilmTitlePlain": {
+    "placeholders": {
+      "monthName": {
+        "type": "String"
+      }
+    }
+  },
+  "monthFilmNoMoments": "No moment has been added for {monthName} yet. Add a moment first.",
+  "@monthFilmNoMoments": {
+    "placeholders": {
+      "monthName": {
+        "type": "String"
+      }
+    }
+  },
+  "monthFilmAllDaysFilled": "All days are filled ({filledDays}/{totalDays}).",
+  "@monthFilmAllDaysFilled": {
+    "placeholders": {
+      "filledDays": {
+        "type": "int"
+      },
+      "totalDays": {
+        "type": "int"
+      }
+    }
+  },
+  "monthFilmMissingDays": "{missingDays} days were skipped ({filledDays}/{totalDays}). Missing days are not included in the film.",
+  "@monthFilmMissingDays": {
+    "placeholders": {
+      "missingDays": {
+        "type": "int"
+      },
+      "filledDays": {
+        "type": "int"
+      },
+      "totalDays": {
+        "type": "int"
+      }
+    }
+  },
+  "monthFilmAddMomentCta": "Add a moment for {monthName}",
+  "@monthFilmAddMomentCta": {
+    "placeholders": {
+      "monthName": {
+        "type": "String"
+      }
+    }
+  },
+  "monthFilmDayCheckTitle": "Day Check",
+  "monthFilmDayCheckBody": "Your film length and missing days are being checked.",
+  "monthFilmSummaryTitle": "{monthName} Summary",
+  "@monthFilmSummaryTitle": {
+    "placeholders": {
+      "monthName": {
+        "type": "String"
+      }
+    }
+  },
+  "monthFilmSummaryFilledDays": "Filled Days",
+  "monthFilmSummaryMissingDays": "Missing Days",
+  "monthFilmSummaryEstimatedDuration": "Estimated Film Length",
+  "monthFilmSummaryDaysValue": "{count} days",
+  "@monthFilmSummaryDaysValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthFilmSummarySecondsValue": "{count} seconds",
+  "@monthFilmSummarySecondsValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthFilmProceedWithMissing": "{missingDays} days are missing. Missing days will be skipped without black frames, and a continuous {filledDays}-second video will be created. Do you want to continue?",
+  "@monthFilmProceedWithMissing": {
+    "placeholders": {
+      "missingDays": {
+        "type": "int"
+      },
+      "filledDays": {
+        "type": "int"
+      }
+    }
+  },
+  "monthFilmProceedComplete": "Great! All days are filled. A complete {filledDays}-second film will be created.",
+  "@monthFilmProceedComplete": {
+    "placeholders": {
+      "filledDays": {
+        "type": "int"
+      }
+    }
+  },
+  "monthFilmMusicTitle": "Music Selection",
+  "monthFilmMusicBody": "Choose a background track to accompany your film.",
+  "monthFilmRenderingTitle": "Your {monthName} film is being prepared",
+  "@monthFilmRenderingTitle": {
+    "placeholders": {
+      "monthName": {
+        "type": "String"
+      }
+    }
+  },
+  "monthFilmPreparingMessage": "Your film is being prepared...",
+  "monthFilmRenderErrorMessage": "There was a problem creating the film.",
+  "monthFilmPrevTooltip": "Previous month",
+  "monthFilmNextTooltip": "Next month",
+
+  "yearFilmTitle": "{year} Annual Film",
+  "@yearFilmTitle": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "yearFilmPlusReason": "Plus for annual film",
+  "yearFilmNoReadyMonthsBody": "No ready monthly film was found for {year}. Create monthly films first.",
+  "@yearFilmNoReadyMonthsBody": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "yearFilmAllMonthsReady": "All 12 months are ready. Monthly films merge with their real durations.",
+  "yearFilmSomeMonthsReady": "{readyCount} months will merge. Missing months ({missingLabels}) are skipped.",
+  "@yearFilmSomeMonthsReady": {
+    "placeholders": {
+      "readyCount": {
+        "type": "int"
+      },
+      "missingLabels": {
+        "type": "String"
+      }
+    }
+  },
+  "spanPrevYearTooltip": "Previous year",
+  "spanNextYearTooltip": "Next year",
+  "spanReadyTitle": "{title} ready",
+  "@spanReadyTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "spanCheckTitle": "Month Check",
+  "spanCheckBody": "The scope of your annual film and ready months are being checked.",
+  "spanSummaryTitle": "{title} Summary",
+  "@spanSummaryTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "spanSummaryReadyMonths": "Ready Months",
+  "spanSummaryMissingMonths": "Missing Months",
+  "spanSummaryMergeFormat": "Merge Format",
+  "spanSummaryReadyMonthsValue": "{count} months ({labels})",
+  "@spanSummaryReadyMonthsValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "labels": {
+        "type": "String"
+      }
+    }
+  },
+  "spanSummaryMissingMonthsValue": "{count} months ({labels})",
+  "@spanSummaryMissingMonthsValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "labels": {
+        "type": "String"
+      }
+    }
+  },
+  "spanSummaryMissingMonthsNone": "None (12/12 ready)",
+  "spanSummaryMergeFormatValue": "Merges with real durations",
+  "spanProceedWithMissingMonths": "{missingCount} monthly films are not created yet ({missingLabels}). The ready {readyCount} months will be merged continuously by skipping missing months. Do you want to continue?",
+  "@spanProceedWithMissingMonths": {
+    "placeholders": {
+      "missingCount": {
+        "type": "int"
+      },
+      "missingLabels": {
+        "type": "String"
+      },
+      "readyCount": {
+        "type": "int"
+      }
+    }
+  },
+  "spanProceedComplete": "Great! All 12 months are ready. A complete annual film will be created.",
+  "spanMusicTitle": "Music Selection",
+  "spanMusicBody": "Choose a background track to accompany your annual film.",
+  "spanRenderingTitle": "{title} is being prepared",
+  "@spanRenderingTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "spanPreparingMessage": "Your annual film is being prepared...",
+  "spanRenderErrorMessage": "There was a problem creating the annual film.",
+  "shortFilmTitle": "30-second film",
+  "shortFilmPlusReason": "Plus for 30 sec",
+  "shortFilmEmptyBody": "No filled days yet. Add a moment first.",
+  "shortFilmBody": "Up to 30 filled days, up to 30 seconds. Missing days do not become black frames. If there are more than 30, slide the start; the default is the last 30 days.",
+
+  "paywallTitlePlus": "Plus",
+  "paywallHero": "Days add up,\nthe film grows.",
+  "paywallBenefitWatermarkFree": "Clean film without watermark",
+  "paywallBenefitMusic": "Exclusive background music",
+  "paywallBenefitYearly": "Annual film and custom durations",
+  "paywallBenefitChannels": "Second and multiple channel support",
+  "paywallFreeTitle": "Free stays:",
+  "paywallFreeBody": "1 channel · 1 moment per day · Watermarked monthly film · Sharing",
+  "paywallRestorePurchase": "Restore purchase",
+  "paywallContinueWatermarked": "Continue with watermark",
+  "paywallContinueFree": "Stay free for now",
+  "paywallOnboardingCtaWithPrice": "Try · then {price}",
+  "@paywallOnboardingCtaWithPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallOnboardingCtaNoPrice": "Try 3 days free",
+  "paywallRegularCtaWithPrice": "Plus · {price}",
+  "@paywallRegularCtaWithPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallRegularCtaNoPrice": "Upgrade to Plus",
+
+  "musicTitle": "Music",
+  "musicPreviewingStop": "Listening (Stop)",
+  "musicHint": "The track is added and your original sound is lowered. Tap the play icon to preview.",
+  "musicOptionMemories": "Memories",
+  "musicOptionGoldenHour": "Golden Hour",
+  "musicOptionUplift": "Uplift",
+  "musicFromFile": "From File",
+  "musicSelectedFile": "Selected music",
+  "musicFileMissing": "File not found",
+  "musicOpenFailed": "Audio could not be opened",
+  "musicTooShortForFilm": "Music must not be shorter than the film length ({windowSeconds}s)",
+  "@musicTooShortForFilm": {
+    "placeholders": {
+      "windowSeconds": {
+        "type": "int"
+      }
+    }
+  },
+  "musicSelectedSection": "Selected Section: {start} - {end} ({windowSeconds} sec)",
+  "@musicSelectedSection": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "windowSeconds": {
+        "type": "String"
+      }
+    }
+  },
+  "musicTotalDuration": "Total: {duration}",
+  "@musicTotalDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "musicDragHint": "Drag ({windowSeconds}s)  ·  Last {fadeSeconds}s fade",
+  "@musicDragHint": {
+    "placeholders": {
+      "windowSeconds": {
+        "type": "int"
+      },
+      "fadeSeconds": {
+        "type": "String"
+      }
+    }
+  },
+  "musicStop": "Stop",
+  "musicListenSelectedSection": "Listen to Selected Section",
+  "musicChooseDifferentSong": "Choose Different Song",
+
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorPermission": "Required storage or camera permission was not granted.",
+  "errorCamera": "The camera could not be started. Please try again.",
+  "errorUnsupportedVideo": "This video file could not be opened or is not supported.",
+  "errorDatabase": "The database action could not be completed.",
+  "errorRenderEnqueue": "Film creation could not be queued.",
+  "errorNetwork": "A connection error occurred.",
+  "errorVideoPlayback": "Video could not be played.",
+  "errorStoreNotLinked": "The store product is not connected yet.",
+  "errorStoreUnavailable": "The store is not responding right now.",
+  "errorPackagesLoadFailed": "Packages could not be loaded.",
+  "errorPurchaseFailed": "Purchase could not be completed.",
+  "errorRestoreNotFound": "No subscription was found to restore.",
+  "errorRestoreFailed": "Restore could not be completed.",
+
+  "plusPlanYearly": "Yearly",
+  "plusPlanMonthly": "Monthly",
+  "plusTrialYearly": "3 days free, then yearly",
+  "plusTrialMonthly": "3 days free, then monthly",
+  "plusTrialYearlyWithPrice": "3 days free, then {price}/year",
+  "@plusTrialYearlyWithPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plusTrialMonthlyWithPrice": "3 days free, then {price}/month",
+  "@plusTrialMonthlyWithPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plusReasonMusic": "Plus for music",
+  "plusReasonNewChannel": "Plus for new channel",
+  "plusReasonYearlyFilm": "Plus for annual film",
+  "plusReasonShortFilm": "Plus for 30 sec",
+
+  "developerReady": "Ready",
+  "seedInputsPreparing": "Preparing inputs…",
+  "seedNormalizeProgress": "Normalize {current}/{total} · {dayId}",
+  "@seedNormalizeProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "dayId": {
+        "type": "String"
+      }
+    }
+  },
+  "seedCompletedDays": "{count} days added",
+  "@seedCompletedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pocTitle": "LifeReel · F1 Engine PoC",
+  "pocBridge": "Bridge: {status}",
+  "@pocBridge": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "pocRunButton": "30 clips -> monthly MP4",
+  "pocRunButtonBusy": "Running…",
+  "pocForceFallback": "Force fallback encode",
+  "pocLogPlaceholder": "The log will appear here.",
+  "pocStatusComplete": "Done - {durationSeconds}s film",
+  "@pocStatusComplete": {
+    "placeholders": {
+      "durationSeconds": {
+        "type": "String"
+      }
+    }
+  },
+  "pocPreparingInputs": "Preparing inputs…",
+  "pocNormalizeProgress": "Normalize {current}/{total} ({mediaType})…",
+  "@pocNormalizeProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "mediaType": {
+        "type": "String"
+      }
+    }
+  },
+  "pocMediaTypePhoto": "photo",
+  "pocMediaTypeVideo": "video",
+  "pocNormalizeStats": "  effect={effectId} {elapsedMs}ms v={hasVideo} a={hasAudio}",
+  "@pocNormalizeStats": {
+    "placeholders": {
+      "effectId": {
+        "type": "int"
+      },
+      "elapsedMs": {
+        "type": "int"
+      },
+      "hasVideo": {
+        "type": "String"
+      },
+      "hasAudio": {
+        "type": "String"
+      }
+    }
+  },
+  "pocNormalizeAverage": "Normalize avg={averageMs}ms worst={worstMs}ms",
+  "@pocNormalizeAverage": {
+    "placeholders": {
+      "averageMs": {
+        "type": "String"
+      },
+      "worstMs": {
+        "type": "int"
+      }
+    }
+  },
+  "pocRemuxStart": "Remux…",
+  "pocFallbackEncodeStart": "Fallback encode…",
+  "pocRemuxResult": "Remux {elapsedMs}ms fallback={usedFallback} duration={durationSeconds}s ok={ok}",
+  "@pocRemuxResult": {
+    "placeholders": {
+      "elapsedMs": {
+        "type": "int"
+      },
+      "usedFallback": {
+        "type": "String"
+      },
+      "durationSeconds": {
+        "type": "String"
+      },
+      "ok": {
+        "type": "String"
+      }
+    }
+  },
+  "pocTrackSummary": "Tracks: video={allHaveVideo} audio={allHaveAudio}",
+  "@pocTrackSummary": {
+    "placeholders": {
+      "allHaveVideo": {
+        "type": "String"
+      },
+      "allHaveAudio": {
+        "type": "String"
+      }
+    }
+  },
+  "pocGoalSummary": "Target: <=1500ms/clip, remux <=3000ms",
+  "pocReportPath": "Report: {path}",
+  "@pocReportPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "pocError": "ERROR: {message}",
+  "@pocError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  }
+}

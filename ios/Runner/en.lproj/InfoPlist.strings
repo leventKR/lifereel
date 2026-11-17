@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "LifeReel";
+"NSCameraUsageDescription" = "LifeReel uses the camera so you can capture today's moment.";
+"NSMicrophoneUsageDescription" = "LifeReel records sound with your video moments.";
+"NSPhotoLibraryUsageDescription" = "LifeReel lets you pick photos and videos for your daily moments.";
+"NSPhotoLibraryAddUsageDescription" = "LifeReel can save your films to your photo library.";

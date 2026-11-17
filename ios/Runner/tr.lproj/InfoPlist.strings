@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "LifeReel";
+"NSCameraUsageDescription" = "LifeReel, günün anını çekebilmen için kamerayı kullanır.";
+"NSMicrophoneUsageDescription" = "LifeReel, video anlarının sesini kaydeder.";
+"NSPhotoLibraryUsageDescription" = "LifeReel, günlük anların için fotoğraf ve video seçmene izin verir.";
+"NSPhotoLibraryAddUsageDescription" = "LifeReel, filmlerini fotoğraf arşivine kaydedebilir.";
