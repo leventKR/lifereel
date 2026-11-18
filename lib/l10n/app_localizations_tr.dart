@@ -825,7 +825,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get paywallBenefitWatermarkFree => 'Filigransız temiz film';
 
   @override
-  String get paywallBenefitMusic => 'Özel fon müzikleri';
+  String get paywallBenefitMusic => 'Cihazından kendi müziğini kullan';
 
   @override
   String get paywallBenefitYearly => 'Yıllık film ve özel süreler';
@@ -838,7 +838,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get paywallFreeBody =>
-      '1 kanal · Günlük 1 an · Filigranlı ay filmi · Paylaşım';
+      '1 kanal · Günlük 1 an · 3 hazır müzik · Filigranlı ay filmi · Paylaşım';
 
   @override
   String get paywallRestorePurchase => 'Satın almayı geri yükle';
@@ -991,7 +991,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get plusReasonMusic => 'Müzik için Plus';
+  String get plusReasonMusic => 'Kendi müziğin için Plus';
 
   @override
   String get plusReasonNewChannel => 'Yeni kanal için Plus';
@@ -1148,4 +1148,58 @@ class AppLocalizationsTr extends AppLocalizations {
   String paywallCtaStartTrial(int days) {
     return '$days günlük ücretsiz denemeyi başlat';
   }
+
+  @override
+  String get musicPlusBadge => 'Plus';
+
+  @override
+  String musicPreviewTrack(String name) {
+    return '$name önizle';
+  }
+
+  @override
+  String get musicStopPreview => 'Önizlemeyi durdur';
+
+  @override
+  String get closeTooltip => 'Kapat';
+
+  @override
+  String paywallTrustTrial(int days) {
+    return 'Bugün ücret alınmaz. $days. günden önce iptal edersen hiçbir şey ödemezsin.';
+  }
+
+  @override
+  String get paywallTrustRenews =>
+      'Otomatik yenilenir. İstediğin zaman iptal et.';
+
+  @override
+  String get paywallTrustLifetime => 'Tek seferlik satın alma. Abonelik yok.';
+
+  @override
+  String get paywallManageGooglePlay =>
+      'Google Play › Abonelikler\'den istediğin zaman yönet veya iptal et.';
+
+  @override
+  String get paywallManageAppStore =>
+      'Ayarlar › Apple Kimliği › Abonelikler\'den istediğin zaman yönet veya iptal et.';
+
+  @override
+  String get settingsPrivacyTitle => 'Gizlilik ve veri';
+
+  @override
+  String get settingsPrivacyBody =>
+      'Fotoğrafların, videoların ve filmlerin yalnızca bu cihazda saklanır. LifeReel\'de hesap yoktur ve anların hiçbir yere yüklenmez.';
+
+  @override
+  String get photoRemoveTooltip => 'Fotoğrafı kaldır';
+
+  @override
+  String get onboardingHowBody =>
+      'Her gün bir fotoğraf ya da video ekle.\nAy sonunda filmin hazır.';
+
+  @override
+  String get playerPlay => 'Oynat';
+
+  @override
+  String get playerPause => 'Duraklat';
 }

@@ -209,7 +209,7 @@ class RenderHostApiImpl(
           elapsedMs = 0,
           usedFallback = false,
           outputDurationUs = 0,
-          message = "Birleştiriliyor",
+          message = "Putting your film together",
           playbackPath = "",
         )
       WorkInfo.State.SUCCEEDED -> {
@@ -221,7 +221,7 @@ class RenderHostApiImpl(
           elapsedMs = data.getLong(MonthRenderWorker.KEY_ELAPSED, 0),
           usedFallback = data.getBoolean(MonthRenderWorker.KEY_FALLBACK, false),
           outputDurationUs = data.getLong(MonthRenderWorker.KEY_DURATION, 0),
-          message = data.getString(MonthRenderWorker.KEY_MESSAGE) ?: "Hazır",
+          message = data.getString(MonthRenderWorker.KEY_MESSAGE) ?: "Ready",
           playbackPath = playback,
         )
       }
@@ -234,7 +234,7 @@ class RenderHostApiImpl(
           elapsedMs = 0,
           usedFallback = false,
           outputDurationUs = 0,
-          message = data.getString(MonthRenderWorker.KEY_MESSAGE) ?: "Render başarısız",
+          message = data.getString(MonthRenderWorker.KEY_MESSAGE) ?: "Couldn't create the film",
           playbackPath = "",
         )
       else -> idleStatus()

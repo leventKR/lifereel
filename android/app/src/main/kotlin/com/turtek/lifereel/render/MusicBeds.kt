@@ -17,11 +17,11 @@ object MusicBeds {
   fun resolve(context: Context, key: String): File {
     if (!key.startsWith("bed:")) {
       val file = File(key)
-      require(file.exists()) { "Müzik dosyası yok: $key" }
+      require(file.exists()) { "Music file missing: $key" }
       return file
     }
     val id = key.removePrefix("bed:")
-    require(id in KNOWN_BEDS) { "Bilinmeyen parça: $id" }
+    require(id in KNOWN_BEDS) { "Unknown track: $id" }
 
     val dir = File(context.cacheDir, "lifereel_music").also { it.mkdirs() }
     val out = File(dir, "$id.mp3")
@@ -45,7 +45,7 @@ object MusicBeds {
         }
       }
       require(copied && out.exists() && out.length() > 0) {
-        "Müzik varlığı kopyalanamadı: $id"
+        "Couldn't copy music asset: $id"
       }
     }
     return out

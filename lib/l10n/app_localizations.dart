@@ -887,7 +887,7 @@ abstract class AppLocalizations {
   /// No description provided for @channelsMomentCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} moments saved'**
+  /// **'{count, plural, =1{1 moment saved} other{{count} moments saved}}'**
   String channelsMomentCount(int count);
 
   /// No description provided for @channelsEditTooltip.
@@ -1037,7 +1037,7 @@ abstract class AppLocalizations {
   /// No description provided for @addMomentPhotoCountShared.
   ///
   /// In en, this message translates to:
-  /// **'{count} photos · {seconds} sec shared'**
+  /// **'{count, plural, =1{1 photo} other{{count} photos}} · {seconds} sec shared'**
   String addMomentPhotoCountShared(int count, String seconds);
 
   /// No description provided for @addMomentDurationLabel.
@@ -1187,7 +1187,7 @@ abstract class AppLocalizations {
   /// No description provided for @monthFilmMissingDays.
   ///
   /// In en, this message translates to:
-  /// **'{missingDays} days were skipped ({filledDays}/{totalDays}). Missing days are not included in the film.'**
+  /// **'{missingDays, plural, =1{1 day was skipped} other{{missingDays} days were skipped}} ({filledDays}/{totalDays}). Missing days are not included in the film.'**
   String monthFilmMissingDays(int missingDays, int filledDays, int totalDays);
 
   /// No description provided for @monthFilmAddMomentCta.
@@ -1235,19 +1235,19 @@ abstract class AppLocalizations {
   /// No description provided for @monthFilmSummaryDaysValue.
   ///
   /// In en, this message translates to:
-  /// **'{count} days'**
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
   String monthFilmSummaryDaysValue(int count);
 
   /// No description provided for @monthFilmSummarySecondsValue.
   ///
   /// In en, this message translates to:
-  /// **'{count} seconds'**
+  /// **'{count, plural, =1{1 second} other{{count} seconds}}'**
   String monthFilmSummarySecondsValue(int count);
 
   /// No description provided for @monthFilmProceedWithMissing.
   ///
   /// In en, this message translates to:
-  /// **'{missingDays} days are missing. Missing days will be skipped without black frames, and a continuous {filledDays}-second video will be created. Do you want to continue?'**
+  /// **'{missingDays, plural, =1{1 day is missing} other{{missingDays} days are missing}}. Missing days will be skipped without black frames, and a continuous {filledDays}-second video will be created. Do you want to continue?'**
   String monthFilmProceedWithMissing(int missingDays, int filledDays);
 
   /// No description provided for @monthFilmProceedComplete.
@@ -1325,7 +1325,7 @@ abstract class AppLocalizations {
   /// No description provided for @yearFilmSomeMonthsReady.
   ///
   /// In en, this message translates to:
-  /// **'{readyCount} months will merge. Missing months ({missingLabels}) are skipped.'**
+  /// **'{readyCount, plural, =1{1 month will be included} other{{readyCount} months will merge}}. Missing months ({missingLabels}) are skipped.'**
   String yearFilmSomeMonthsReady(int readyCount, String missingLabels);
 
   /// No description provided for @spanPrevYearTooltip.
@@ -1385,13 +1385,13 @@ abstract class AppLocalizations {
   /// No description provided for @spanSummaryReadyMonthsValue.
   ///
   /// In en, this message translates to:
-  /// **'{count} months ({labels})'**
+  /// **'{count, plural, =1{1 month} other{{count} months}} ({labels})'**
   String spanSummaryReadyMonthsValue(int count, String labels);
 
   /// No description provided for @spanSummaryMissingMonthsValue.
   ///
   /// In en, this message translates to:
-  /// **'{count} months ({labels})'**
+  /// **'{count, plural, =1{1 month} other{{count} months}} ({labels})'**
   String spanSummaryMissingMonthsValue(int count, String labels);
 
   /// No description provided for @spanSummaryMissingMonthsNone.
@@ -1409,7 +1409,7 @@ abstract class AppLocalizations {
   /// No description provided for @spanProceedWithMissingMonths.
   ///
   /// In en, this message translates to:
-  /// **'{missingCount} monthly films are not created yet ({missingLabels}). The ready {readyCount} months will be merged continuously by skipping missing months. Do you want to continue?'**
+  /// **'{missingCount, plural, =1{1 monthly film is not created yet} other{{missingCount} monthly films are not created yet}} ({missingLabels}). The ready months ({readyCount}) will be merged continuously by skipping missing months. Do you want to continue?'**
   String spanProceedWithMissingMonths(
     int missingCount,
     String missingLabels,
@@ -1497,7 +1497,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallBenefitMusic.
   ///
   /// In en, this message translates to:
-  /// **'Exclusive background music'**
+  /// **'Use your own music from your device'**
   String get paywallBenefitMusic;
 
   /// No description provided for @paywallBenefitYearly.
@@ -1521,7 +1521,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallFreeBody.
   ///
   /// In en, this message translates to:
-  /// **'1 channel · 1 moment per day · Watermarked monthly film · Sharing'**
+  /// **'1 channel · 1 moment per day · 3 soundtracks · Watermarked monthly film · Sharing'**
   String get paywallFreeBody;
 
   /// No description provided for @paywallRestorePurchase.
@@ -1791,7 +1791,7 @@ abstract class AppLocalizations {
   /// No description provided for @plusReasonMusic.
   ///
   /// In en, this message translates to:
-  /// **'Plus for music'**
+  /// **'Plus for your own music'**
   String get plusReasonMusic;
 
   /// No description provided for @plusReasonNewChannel.
@@ -1833,7 +1833,7 @@ abstract class AppLocalizations {
   /// No description provided for @seedCompletedDays.
   ///
   /// In en, this message translates to:
-  /// **'{count} days added'**
+  /// **'{count, plural, =1{1 day added} other{{count} days added}}'**
   String seedCompletedDays(int count);
 
   /// No description provided for @pocTitle.
@@ -2025,6 +2025,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start {days}-day free trial'**
   String paywallCtaStartTrial(int days);
+
+  /// No description provided for @musicPlusBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Plus'**
+  String get musicPlusBadge;
+
+  /// No description provided for @musicPreviewTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview {name}'**
+  String musicPreviewTrack(String name);
+
+  /// No description provided for @musicStopPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop preview'**
+  String get musicStopPreview;
+
+  /// No description provided for @closeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeTooltip;
+
+  /// No description provided for @paywallTrustTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is charged today. Cancel before day {days} and you pay nothing.'**
+  String paywallTrustTrial(int days);
+
+  /// No description provided for @paywallTrustRenews.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews automatically. Cancel anytime.'**
+  String get paywallTrustRenews;
+
+  /// No description provided for @paywallTrustLifetime.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time purchase. No subscription.'**
+  String get paywallTrustLifetime;
+
+  /// No description provided for @paywallManageGooglePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage or cancel anytime in Google Play › Subscriptions.'**
+  String get paywallManageGooglePlay;
+
+  /// No description provided for @paywallManageAppStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage or cancel anytime in Settings › Apple ID › Subscriptions.'**
+  String get paywallManageAppStore;
+
+  /// No description provided for @settingsPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & data'**
+  String get settingsPrivacyTitle;
+
+  /// No description provided for @settingsPrivacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos, videos and films are stored only on this device. LifeReel has no account and doesn\'t upload your moments anywhere.'**
+  String get settingsPrivacyBody;
+
+  /// No description provided for @photoRemoveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get photoRemoveTooltip;
+
+  /// No description provided for @onboardingHowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo or video each day.\nAt the end of the month, your film is ready.'**
+  String get onboardingHowBody;
+
+  /// No description provided for @playerPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get playerPlay;
+
+  /// No description provided for @playerPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get playerPause;
 }
 
 class _AppLocalizationsDelegate

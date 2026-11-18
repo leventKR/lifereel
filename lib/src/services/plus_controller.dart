@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifereel/l10n/app_localizations.dart';
 import 'package:lifereel/src/services/app_settings.dart';
+import 'package:lifereel/src/services/paywall_placement.dart';
 import 'package:lifereel/src/services/revenue_cat_config.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -199,6 +200,7 @@ class PlusController extends StateNotifier<bool> {
         return;
       }
       offeringsError = null;
+      await _syncPaywallPlacement(current);
       final built = <PlusPlan>[];
       for (final pkg in current.availablePackages) {
         final product = pkg.storeProduct;
@@ -235,6 +237,21 @@ class PlusController extends StateNotifier<bool> {
       offeringsError = l10n.errorPackagesLoadFailed;
       plans = _placeholderPlans(_locale);
     }
+  }
+
+  /// Paywall A/B: the RevenueCat offering may pin the placement remotely;
+  /// the resolved arm is stored as a subscriber attribute so conversion can be
+  /// split by arm in RevenueCat.
+  Future<void> _syncPaywallPlacement(Offering current) async {
+    try {
+      await cacheRemotePaywallPlacement(
+        current.getMetadataString(paywallPlacementMetadataKey, ''),
+      );
+      final placement = await resolvePaywallPlacement();
+      await Purchases.setAttributes({
+        paywallPlacementMetadataKey: paywallPlacementId(placement),
+      });
+    } catch (_) {}
   }
 
   Future<void> setDebugLocked(bool locked) async {

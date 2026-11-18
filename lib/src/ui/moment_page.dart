@@ -154,6 +154,7 @@ class _MomentPageState extends State<MomentPage> {
               children: [
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
+                  tooltip: context.l10n.closeTooltip,
                   icon: const Icon(Icons.close, color: Colors.white),
                 ),
                 Expanded(
@@ -189,7 +190,12 @@ class _MomentPageState extends State<MomentPage> {
                           ),
                         ),
                       )
-                    : GestureDetector(
+                    : Semantics(
+                        button: true,
+                        label: controller.value.isPlaying
+                            ? context.l10n.playerPause
+                            : context.l10n.playerPlay,
+                        child: GestureDetector(
                         onTap: _toggle,
                         child: Hero(
                           tag: MomentPage.heroTag(
@@ -212,6 +218,7 @@ class _MomentPageState extends State<MomentPage> {
                             ),
                           ),
                         ),
+                      ),
                       ),
               ),
             ),

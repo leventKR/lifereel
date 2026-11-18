@@ -200,13 +200,14 @@ class _SpanFilmPageState extends ConsumerState<SpanFilmPage> {
     if (widget.plusRequired && widget.plusReason != null) {
       return widget.plusReason!;
     }
-    if (_musicPath != null) return _musicReason(context);
+    if (_musicChoice == 'file') return _musicReason(context);
     return widget.plusReason ??
         '${context.l10n.appTitle} ${context.l10n.paywallTitlePlus}';
   }
 
   Future<void> _choose(String choice) async {
-    if (choice != 'none' &&
+    // Bundled soundtracks are free; only music picked from the device is Plus.
+    if (choice == 'file' &&
         !await ensurePlus(context, ref, reason: _musicReason(context))) {
       return;
     }
@@ -267,7 +268,7 @@ class _SpanFilmPageState extends ConsumerState<SpanFilmPage> {
   Future<void> _render() async {
     final clips = _slice;
     if (clips.isEmpty || _running) return;
-    if ((widget.plusRequired || _musicPath != null) &&
+    if ((widget.plusRequired || _musicChoice == 'file') &&
         !await ensurePlus(context, ref, reason: _gateReason(context))) {
       return;
     }
@@ -653,6 +654,7 @@ class _SpanFilmPageState extends ConsumerState<SpanFilmPage> {
           onChoice: _choose,
           onPickFile: _pickFile,
           pickedPath: _pickedPath,
+          fileLocked: !ref.watch(plusProvider),
         ),
         if (_musicChoice == 'file' && _pickedPath != null) ...[
           const SizedBox(height: 16),

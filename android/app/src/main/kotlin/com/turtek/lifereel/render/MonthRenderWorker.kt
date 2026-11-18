@@ -21,10 +21,10 @@ class MonthRenderWorker(
   context: Context,
   params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
-  override suspend fun getForegroundInfo(): ForegroundInfo = foreground("Film hazırlanıyor")
+  override suspend fun getForegroundInfo(): ForegroundInfo = foreground("Preparing your film")
 
   override suspend fun doWork(): Result {
-    val title = inputData.getString(KEY_TITLE) ?: "Aylık film"
+    val title = inputData.getString(KEY_TITLE) ?: "Monthly film"
     val output = inputData.getString(KEY_OUTPUT) ?: return Result.failure()
     val clips = inputData.getStringArray(KEY_CLIPS)?.toList().orEmpty()
     val musicKey = inputData.getString(KEY_MUSIC)?.takeIf { it.isNotBlank() }
@@ -34,11 +34,11 @@ class MonthRenderWorker(
     // Fail-closed: missing key means watermark on.
     val watermark = inputData.getBoolean(KEY_WATERMARK, true)
     if (clips.isEmpty()) {
-      return Result.failure(workDataOf(KEY_MESSAGE to "Klip yok"))
+      return Result.failure(workDataOf(KEY_MESSAGE to "No clips to put together"))
     }
 
     try {
-      setForeground(foreground("$title birleştiriliyor"))
+      setForeground(foreground("Putting $title together"))
     } catch (e: Exception) {
       Log.w(TAG, "Foreground notification skipped", e)
     }
@@ -64,10 +64,10 @@ class MonthRenderWorker(
         playback = remux.outputPath
         elapsed = remux.elapsedMs
         durationUs = remux.outputDurationUs
-        message = "Hazır"
+        message = "Ready"
       } else {
         try {
-          setForeground(foreground("$title müziği ekleniyor"))
+          setForeground(foreground("Adding music to $title"))
         } catch (e: Exception) {
           Log.w(TAG, "Foreground notification skipped", e)
         }
@@ -82,11 +82,11 @@ class MonthRenderWorker(
         playback = mix.outputPath
         elapsed = remux.elapsedMs + mix.elapsedMs
         durationUs = mix.outputDurationUs
-        message = "Müzikle hazır"
+        message = "Ready with music"
       }
       if (watermark) {
         try {
-          setForeground(foreground("$title filigranı ekleniyor"))
+          setForeground(foreground("Finishing $title"))
         } catch (e: Exception) {
           Log.w(TAG, "Foreground notification skipped", e)
         }
@@ -98,17 +98,17 @@ class MonthRenderWorker(
         }
         playback = marked.absolutePath
         durationUs = CodecFingerprint.durationUs(marked)
-        message = if (musicKey == null) "Filigranlı hazır" else "Müzik + filigran"
+        message = if (musicKey == null) "Ready" else "Ready with music"
       } else {
         val stale = File(watermarkOutputFor(playback))
         if (stale.exists()) stale.delete()
       }
       val doneText =
         when {
-          watermark && musicKey != null -> "$title müzikle hazır"
-          watermark -> "$title hazır"
-          musicKey != null -> "$title müzikle hazır"
-          else -> "$title hazır"
+          watermark && musicKey != null -> "$title is ready, with music"
+          watermark -> "$title is ready"
+          musicKey != null -> "$title is ready, with music"
+          else -> "$title is ready"
         }
       notifyDone(doneText)
       Result.success(
@@ -123,8 +123,8 @@ class MonthRenderWorker(
       )
     } catch (e: Exception) {
       Log.e(TAG, "Month render failed", e)
-      notifyDone("$title oluşturulamadı")
-      Result.failure(workDataOf(KEY_MESSAGE to (e.message ?: "Render hatası")))
+      notifyDone("Couldn't create $title")
+      Result.failure(workDataOf(KEY_MESSAGE to (e.message ?: "Couldn't create the film")))
     }
   }
 
@@ -170,7 +170,7 @@ class MonthRenderWorker(
     val channel =
       NotificationChannel(
         CHANNEL_ID,
-        "Aylık film",
+        "Monthly film",
         NotificationManager.IMPORTANCE_LOW,
       )
     manager.createNotificationChannel(channel)

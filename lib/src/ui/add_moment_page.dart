@@ -191,7 +191,7 @@ class _AddMomentPageState extends ConsumerState<AddMomentPage> {
     final channelId = widget.channelId;
     final ingest = ref.read(ingestProvider.notifier);
     final locale = Localizations.localeOf(context);
-    Navigator.of(context).pop();
+    Navigator.of(context).pop(true);
     await ingest.enqueue(
           channelId: channelId,
           day: day,
@@ -480,6 +480,7 @@ class _AddMomentPageState extends ConsumerState<AddMomentPage> {
                         right: 2,
                         child: IconButton(
                           icon: const Icon(Icons.close, size: 14),
+                          tooltip: context.l10n.photoRemoveTooltip,
                           color: Colors.white,
                           style: IconButton.styleFrom(
                             backgroundColor: Colors.black54,
@@ -537,13 +538,15 @@ class _DurationPicker extends StatelessWidget {
               l10n.addMomentDurationLabel,
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
             ),
-            const Spacer(),
+            const SizedBox(width: 12),
             if (!isPlus)
-              Flexible(
+              // Wraps to a second line instead of truncating on small
+              // phones and large font scales.
+              Expanded(
                 child: Text(
                   l10n.addMomentDurationPlusHint,
                   textAlign: TextAlign.end,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
                   style: TextStyle(color: reel.muted, fontSize: 11),
                 ),
               ),
@@ -570,6 +573,13 @@ class _DurationPicker extends StatelessWidget {
                       ],
                     ),
                     selected: ms == selectedMs,
+                    // Explicit label colour: the default selected label is
+                    // dark-on-dark in the dark theme.
+                    labelStyle: TextStyle(
+                      color: reel.text,
+                      fontWeight:
+                          ms == selectedMs ? FontWeight.w700 : FontWeight.w500,
+                    ),
                     selectedColor: reel.accent.withValues(alpha: 0.22),
                     side: BorderSide(color: ms == selectedMs ? reel.accent : reel.border),
                     showCheckmark: false,

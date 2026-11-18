@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lifereel/src/services/onboarding_prefs.dart';
+import 'package:lifereel/src/services/paywall_placement.dart';
 import 'package:lifereel/src/theme/lifereel_theme.dart';
 import 'package:lifereel/src/ui/calendar_page.dart';
 import 'package:lifereel/src/ui/film_grain.dart';
@@ -13,6 +14,9 @@ class OnboardingPage extends StatefulWidget {
   State<OnboardingPage> createState() => _OnboardingPageState();
 }
 
+/// Brand slide + how-it-works slide. Kept short so the first moment comes fast.
+const _slideCount = 2;
+
 class _OnboardingPageState extends State<OnboardingPage> {
   final _controller = PageController();
   int _page = 0;
@@ -25,9 +29,24 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   Future<void> _finishOnboarding({bool showOffer = true}) async {
     await markOnboardingSeen();
+    final placement = await resolvePaywallPlacement();
     if (!mounted) return;
-    if (showOffer) {
-      await Navigator.of(context).push<bool>(
+    final nav = Navigator.of(context);
+    // The calendar replaces onboarding first, so closing the paywall reveals
+    // the calendar instead of flashing onboarding behind it.
+    nav.pushReplacement(
+      PageRouteBuilder<void>(
+        transitionDuration: const Duration(milliseconds: 320),
+        pageBuilder: (context, animation, secondary) {
+          return FadeTransition(
+            opacity: animation,
+            child: const CalendarPage(),
+          );
+        },
+      ),
+    );
+    if (showOffer && placement == PaywallPlacement.onboarding) {
+      nav.push<bool>(
         PageRouteBuilder<bool>(
           transitionDuration: const Duration(milliseconds: 320),
           reverseTransitionDuration: const Duration(milliseconds: 240),
@@ -39,23 +58,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
           },
         ),
       );
-      if (!mounted) return;
     }
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 320),
-        pageBuilder: (context, animation, secondary) {
-          return FadeTransition(
-            opacity: animation,
-            child: const CalendarPage(),
-          );
-        },
-      ),
-    );
   }
 
   void _next() {
-    if (_page >= 2) return;
+    if (_page >= _slideCount - 1) return;
     _controller.nextPage(
       duration: const Duration(milliseconds: 320),
       curve: Curves.easeOutCubic,
@@ -65,7 +72,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final last = _page == 2;
+    final last = _page == _slideCount - 1;
     return Scaffold(
       body: Stack(
         children: [
@@ -91,18 +98,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   child: PageView(
                     controller: _controller,
                     onPageChanged: (i) => setState(() => _page = i),
-                    children: [
-                      const _BrandSlide(),
-                      const _DaySlide(),
-                      const _MonthSlide(),
-                    ],
+                    children: [const _BrandSlide(), const _DaySlide()],
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
                   child: Column(
                     children: [
-                      _Dots(active: _page, count: 3),
+                      _Dots(active: _page, count: _slideCount),
                       const SizedBox(height: 20),
                       if (!last) ...[
                         SizedBox(
@@ -295,97 +298,13 @@ class _DaySlideState extends State<_DaySlide>
               ),
               const SizedBox(height: 12),
               Text(
-                l10n.onboardingDayBody,
+                l10n.onboardingHowBody,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: 'Figtree',
                   fontSize: 15,
                   color: context.reel.muted,
                   height: 1.4,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MonthSlide extends StatefulWidget {
-  const _MonthSlide();
-
-  @override
-  State<_MonthSlide> createState() => _MonthSlideState();
-}
-
-class _MonthSlideState extends State<_MonthSlide>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 700),
-  )..forward();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final fade = CurvedAnimation(parent: _c, curve: Curves.easeOut);
-    final slide = Tween<Offset>(
-      begin: const Offset(0, 0.04),
-      end: Offset.zero,
-    ).animate(fade);
-    return FadeTransition(
-      opacity: fade,
-      child: SlideTransition(
-        position: slide,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Flexible(
-                child: _OnboardingVisual(
-                  assetPath: 'assets/images/onboarding_3.jpg',
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                l10n.onboardingMonthTitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'CormorantGaramond',
-                  fontSize: 32,
-                  fontWeight: FontWeight.w600,
-                  color: context.reel.text,
-                  height: 1.15,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.onboardingMonthBody,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'Figtree',
-                  fontSize: 15,
-                  color: context.reel.muted,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                l10n.onboardingPlusTeaser,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'Figtree',
-                  fontSize: 13,
-                  color: context.reel.muted,
-                  height: 1.35,
                 ),
               ),
             ],

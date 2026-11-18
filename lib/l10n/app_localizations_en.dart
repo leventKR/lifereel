@@ -458,7 +458,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String channelsMomentCount(int count) {
-    return '$count moments saved';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count moments saved',
+      one: '1 moment saved',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -536,7 +542,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String addMomentPhotoCountShared(int count, String seconds) {
-    return '$count photos · $seconds sec shared';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+    );
+    return '$_temp0 · $seconds sec shared';
   }
 
   @override
@@ -632,7 +644,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String monthFilmMissingDays(int missingDays, int filledDays, int totalDays) {
-    return '$missingDays days were skipped ($filledDays/$totalDays). Missing days are not included in the film.';
+    String _temp0 = intl.Intl.pluralLogic(
+      missingDays,
+      locale: localeName,
+      other: '$missingDays days were skipped',
+      one: '1 day was skipped',
+    );
+    return '$_temp0 ($filledDays/$totalDays). Missing days are not included in the film.';
   }
 
   @override
@@ -663,17 +681,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String monthFilmSummaryDaysValue(int count) {
-    return '$count days';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override
   String monthFilmSummarySecondsValue(int count) {
-    return '$count seconds';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seconds',
+      one: '1 second',
+    );
+    return '$_temp0';
   }
 
   @override
   String monthFilmProceedWithMissing(int missingDays, int filledDays) {
-    return '$missingDays days are missing. Missing days will be skipped without black frames, and a continuous $filledDays-second video will be created. Do you want to continue?';
+    String _temp0 = intl.Intl.pluralLogic(
+      missingDays,
+      locale: localeName,
+      other: '$missingDays days are missing',
+      one: '1 day is missing',
+    );
+    return '$_temp0. Missing days will be skipped without black frames, and a continuous $filledDays-second video will be created. Do you want to continue?';
   }
 
   @override
@@ -725,7 +761,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String yearFilmSomeMonthsReady(int readyCount, String missingLabels) {
-    return '$readyCount months will merge. Missing months ($missingLabels) are skipped.';
+    String _temp0 = intl.Intl.pluralLogic(
+      readyCount,
+      locale: localeName,
+      other: '$readyCount months will merge',
+      one: '1 month will be included',
+    );
+    return '$_temp0. Missing months ($missingLabels) are skipped.';
   }
 
   @override
@@ -762,12 +804,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String spanSummaryReadyMonthsValue(int count, String labels) {
-    return '$count months ($labels)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0 ($labels)';
   }
 
   @override
   String spanSummaryMissingMonthsValue(int count, String labels) {
-    return '$count months ($labels)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0 ($labels)';
   }
 
   @override
@@ -782,7 +836,13 @@ class AppLocalizationsEn extends AppLocalizations {
     String missingLabels,
     int readyCount,
   ) {
-    return '$missingCount monthly films are not created yet ($missingLabels). The ready $readyCount months will be merged continuously by skipping missing months. Do you want to continue?';
+    String _temp0 = intl.Intl.pluralLogic(
+      missingCount,
+      locale: localeName,
+      other: '$missingCount monthly films are not created yet',
+      one: '1 monthly film is not created yet',
+    );
+    return '$_temp0 ($missingLabels). The ready months ($readyCount) will be merged continuously by skipping missing months. Do you want to continue?';
   }
 
   @override
@@ -831,7 +891,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paywallBenefitWatermarkFree => 'Clean film without watermark';
 
   @override
-  String get paywallBenefitMusic => 'Exclusive background music';
+  String get paywallBenefitMusic => 'Use your own music from your device';
 
   @override
   String get paywallBenefitYearly => 'Annual film and custom durations';
@@ -844,7 +904,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paywallFreeBody =>
-      '1 channel · 1 moment per day · Watermarked monthly film · Sharing';
+      '1 channel · 1 moment per day · 3 soundtracks · Watermarked monthly film · Sharing';
 
   @override
   String get paywallRestorePurchase => 'Restore purchase';
@@ -999,7 +1059,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get plusReasonMusic => 'Plus for music';
+  String get plusReasonMusic => 'Plus for your own music';
 
   @override
   String get plusReasonNewChannel => 'Plus for new channel';
@@ -1023,7 +1083,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String seedCompletedDays(int count) {
-    return '$count days added';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days added',
+      one: '1 day added',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1155,4 +1221,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String paywallCtaStartTrial(int days) {
     return 'Start $days-day free trial';
   }
+
+  @override
+  String get musicPlusBadge => 'Plus';
+
+  @override
+  String musicPreviewTrack(String name) {
+    return 'Preview $name';
+  }
+
+  @override
+  String get musicStopPreview => 'Stop preview';
+
+  @override
+  String get closeTooltip => 'Close';
+
+  @override
+  String paywallTrustTrial(int days) {
+    return 'Nothing is charged today. Cancel before day $days and you pay nothing.';
+  }
+
+  @override
+  String get paywallTrustRenews => 'Renews automatically. Cancel anytime.';
+
+  @override
+  String get paywallTrustLifetime => 'One-time purchase. No subscription.';
+
+  @override
+  String get paywallManageGooglePlay =>
+      'Manage or cancel anytime in Google Play › Subscriptions.';
+
+  @override
+  String get paywallManageAppStore =>
+      'Manage or cancel anytime in Settings › Apple ID › Subscriptions.';
+
+  @override
+  String get settingsPrivacyTitle => 'Privacy & data';
+
+  @override
+  String get settingsPrivacyBody =>
+      'Your photos, videos and films are stored only on this device. LifeReel has no account and doesn\'t upload your moments anywhere.';
+
+  @override
+  String get photoRemoveTooltip => 'Remove photo';
+
+  @override
+  String get onboardingHowBody =>
+      'Add a photo or video each day.\nAt the end of the month, your film is ready.';
+
+  @override
+  String get playerPlay => 'Play';
+
+  @override
+  String get playerPause => 'Pause';
 }

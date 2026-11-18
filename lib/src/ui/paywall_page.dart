@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifereel/src/providers.dart';
 import 'package:lifereel/src/services/plus_controller.dart';
@@ -93,18 +96,37 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
     ref.watch(plusProvider);
     final notifier = ref.watch(plusProvider.notifier);
     final plans = notifier.plans;
-    final selected = notifier.planById(_planId) ??
-        (plans.isEmpty ? null : plans.first);
+    final selected =
+        notifier.planById(_planId) ?? (plans.isEmpty ? null : plans.first);
     final ctaPrice = selected?.priceString;
     final hasPrice = ctaPrice != null && ctaPrice != '—';
     final trialDays = selected?.trialDays ?? 0;
     final ctaLabel = trialDays > 0
         ? l10n.paywallCtaStartTrial(trialDays)
         : (hasPrice
-            ? l10n.paywallRegularCtaWithPrice(ctaPrice)
-            : l10n.paywallRegularCtaNoPrice);
+              ? l10n.paywallRegularCtaWithPrice(ctaPrice)
+              : l10n.paywallRegularCtaNoPrice);
+    final isLifetime = selected?.id == 'lifetime';
+    final trustLine = [
+      if (isLifetime)
+        l10n.paywallTrustLifetime
+      else if (trialDays > 0)
+        l10n.paywallTrustTrial(trialDays)
+      else
+        l10n.paywallTrustRenews,
+      if (!isLifetime)
+        Platform.isIOS
+            ? l10n.paywallManageAppStore
+            : l10n.paywallManageGooglePlay,
+    ].join(' ');
+    // Short phones (e.g. 360x640 dp) must show all three plans without
+    // scrolling: tighten type and spacing and drop the hero line.
+    final compact = MediaQuery.sizeOf(context).height < 720;
 
-    return Scaffold(
+    // The paywall background is always dark, in both themes.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: lifeReelOverlayStyle(Brightness.dark),
+      child: Scaffold(
       body: Stack(
         children: [
           DecoratedBox(
@@ -112,178 +134,249 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFF141820),
-                  context.reel.bg,
-                  Color(0xFF07080B),
-                ],
+                colors: [Color(0xFF141820), context.reel.bg, Color(0xFF07080B)],
               ),
             ),
             child: SizedBox.expand(),
           ),
           const FilmGrain(opacity: 0.04),
           SafeArea(
-            child: FadeTransition(
-              opacity: fade,
-              child: SlideTransition(
-                position: slide,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: IconButton(
-                        onPressed: _busy ? null : _dismiss,
-                        icon: const Icon(Icons.close),
-                        color: context.reel.muted,
-                      ),
-                    ),
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(28, 8, 28, 16),
-                        children: [
-                          if (widget.reason != null) ...[
-                            Text(
-                              widget.reason!,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontFamily: 'Figtree',
-                                fontSize: 13,
-                                color: context.reel.muted,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                          ],
-                          Text(
-                            l10n.appTitle,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: 'CormorantGaramond',
-                              fontSize: 44,
-                              fontWeight: FontWeight.w600,
-                              color: context.reel.accent,
-                              height: 1,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            l10n.paywallTitlePlus,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: 'CormorantGaramond',
-                              fontSize: 36,
-                              fontWeight: FontWeight.w600,
-                              color: context.reel.text,
-                              height: 1.1,
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          Text(
-                            l10n.paywallHero,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: 'Figtree',
-                              fontSize: 16,
-                              color: context.reel.muted,
-                              height: 1.4,
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          _PlusPoint(text: l10n.paywallBenefitWatermarkFree),
-                          _PlusPoint(text: l10n.paywallBenefitMusic),
-                          _PlusPoint(text: l10n.paywallBenefitYearly),
-                          _PlusPoint(text: l10n.paywallBenefitChannels),
-                          const SizedBox(height: 16),
-                          for (final plan in plans)
-                            _PlanTile(
-                              plan: plan,
-                              selected: plan.id == (selected?.id ?? _planId),
-                              onTap: _busy
-                                  ? null
-                                  : () => setState(() => _planId = plan.id),
-                            ),
-                          if (selected != null) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              selected.trialHint,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontFamily: 'Figtree',
-                                fontSize: 13,
-                                color: context.reel.muted,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 24),
-                          Divider(color: context.reel.border, height: 1),
-                          const SizedBox(height: 16),
-                          Text(
-                            l10n.paywallFreeTitle,
-                            style: TextStyle(
-                              fontFamily: 'Figtree',
-                              fontSize: 13,
-                              color: context.reel.muted,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            l10n.paywallFreeBody,
-                            style: TextStyle(
-                              fontFamily: 'Figtree',
-                              fontSize: 15,
-                              color: context.reel.text,
-                              height: 1.35,
-                            ),
-                          ),
-                          if (_message != null) ...[
-                            const SizedBox(height: 16),
-                            Text(
-                              _message!,
-                              style: const TextStyle(
-                                color: Color(0xFFEB5757),
-                                height: 1.35,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(28, 8, 28, 24),
-                      child: Column(
-                        children: [
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton(
-                              onPressed: _busy ? null : _buy,
-                              child: Text(_busy ? l10n.processing : ctaLabel),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: _busy ? null : _restore,
-                            child: Text(l10n.paywallRestorePurchase),
-                          ),
-                          TextButton(
+            child: Center(
+              child: ConstrainedBox(
+                // Tablets and unfolded foldables: keep a phone-width column.
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: FadeTransition(
+                  opacity: fade,
+                  child: SlideTransition(
+                    position: slide,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: IconButton(
                             onPressed: _busy ? null : _dismiss,
-                            child: Text(
-                              widget.fromOnboarding
-                                  ? l10n.paywallContinueWatermarked
-                                  : l10n.paywallContinueFree,
-                              style: TextStyle(
-                                color: context.reel.muted,
+                            tooltip: l10n.closeTooltip,
+                            icon: const Icon(Icons.close),
+                            color: context.reel.muted,
+                          ),
+                        ),
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, box) => SingleChildScrollView(
+                              padding: EdgeInsets.fromLTRB(
+                                28,
+                                compact ? 0 : 8,
+                                28,
+                                16,
+                              ),
+                              child: ConstrainedBox(
+                                // Centre vertically when it fits (tall tablets).
+                                constraints: BoxConstraints(
+                                  minHeight:
+                                      box.maxHeight - (compact ? 16 : 24),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (widget.reason != null) ...[
+                                      Text(
+                                        widget.reason!,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontFamily: 'Figtree',
+                                          fontSize: 13,
+                                          color: context.reel.muted,
+                                        ),
+                                      ),
+                                      SizedBox(height: compact ? 8 : 16),
+                                    ],
+                                    Text(
+                                      l10n.appTitle,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: 'CormorantGaramond',
+                                        fontSize: compact ? 34 : 44,
+                                        fontWeight: FontWeight.w600,
+                                        color: context.reel.accent,
+                                        height: 1,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      l10n.paywallTitlePlus,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: 'CormorantGaramond',
+                                        fontSize: compact ? 28 : 36,
+                                        fontWeight: FontWeight.w600,
+                                        color: context.reel.text,
+                                        height: 1.1,
+                                      ),
+                                    ),
+                                    if (!compact) ...[
+                                      const SizedBox(height: 18),
+                                      Text(
+                                        l10n.paywallHero,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontFamily: 'Figtree',
+                                          fontSize: 16,
+                                          color: context.reel.muted,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                    SizedBox(height: compact ? 12 : 20),
+                                    _PlusPoint(
+                                      text: l10n.paywallBenefitWatermarkFree,
+                                      compact: compact,
+                                    ),
+                                    _PlusPoint(
+                                      text: l10n.paywallBenefitMusic,
+                                      compact: compact,
+                                    ),
+                                    _PlusPoint(
+                                      text: l10n.paywallBenefitYearly,
+                                      compact: compact,
+                                    ),
+                                    _PlusPoint(
+                                      text: l10n.paywallBenefitChannels,
+                                      compact: compact,
+                                    ),
+                                    SizedBox(height: compact ? 8 : 16),
+                                    for (final plan in plans)
+                                      _PlanTile(
+                                        plan: plan,
+                                        selected:
+                                            plan.id ==
+                                            (selected?.id ?? _planId),
+                                        compact: compact,
+                                        onTap: _busy
+                                            ? null
+                                            : () => setState(
+                                                () => _planId = plan.id,
+                                              ),
+                                      ),
+                                    if (selected != null) ...[
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        selected.trialHint,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontFamily: 'Figtree',
+                                          fontSize: 13,
+                                          color: context.reel.muted,
+                                        ),
+                                      ),
+                                    ],
+                                    SizedBox(height: compact ? 16 : 24),
+                                    Divider(
+                                      color: context.reel.border,
+                                      height: 1,
+                                    ),
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      l10n.paywallFreeTitle,
+                                      style: TextStyle(
+                                        fontFamily: 'Figtree',
+                                        fontSize: 13,
+                                        color: context.reel.muted,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      l10n.paywallFreeBody,
+                                      style: TextStyle(
+                                        fontFamily: 'Figtree',
+                                        fontSize: 15,
+                                        color: context.reel.text,
+                                        height: 1.35,
+                                      ),
+                                    ),
+                                    if (_message != null) ...[
+                                      const SizedBox(height: 16),
+                                      Text(
+                                        _message!,
+                                        style: const TextStyle(
+                                          color: Color(0xFFEB5757),
+                                          height: 1.35,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            28,
+                            compact ? 4 : 8,
+                            28,
+                            compact ? 12 : 24,
+                          ),
+                          child: Column(
+                            children: [
+                              Text(
+                                trustLine,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'Figtree',
+                                  fontSize: 12,
+                                  color: context.reel.muted,
+                                  height: 1.35,
+                                ),
+                              ),
+                              SizedBox(height: compact ? 6 : 10),
+                              SizedBox(
+                                width: double.infinity,
+                                child: FilledButton(
+                                  onPressed: _busy ? null : _buy,
+                                  child: Text(
+                                    _busy ? l10n.processing : ctaLabel,
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                style: compact
+                                    ? TextButton.styleFrom(
+                                        visualDensity: VisualDensity.compact,
+                                      )
+                                    : null,
+                                onPressed: _busy ? null : _restore,
+                                child: Text(l10n.paywallRestorePurchase),
+                              ),
+                              TextButton(
+                                style: compact
+                                    ? TextButton.styleFrom(
+                                        visualDensity: VisualDensity.compact,
+                                      )
+                                    : null,
+                                onPressed: _busy ? null : _dismiss,
+                                child: Text(
+                                  widget.fromOnboarding
+                                      ? l10n.paywallContinueWatermarked
+                                      : l10n.paywallContinueFree,
+                                  style: TextStyle(color: context.reel.muted),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
         ],
       ),
+    ),
     );
   }
 }
@@ -293,22 +386,27 @@ class _PlanTile extends StatelessWidget {
     required this.plan,
     required this.selected,
     required this.onTap,
+    this.compact = false,
   });
 
   final PlusPlan plan;
   final bool selected;
   final VoidCallback? onTap;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final accent = context.reel.accent;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.only(bottom: compact ? 8 : 10),
       child: InkWell(
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: compact ? 10 : 14,
+          ),
           decoration: BoxDecoration(
             border: Border.all(
               color: selected ? accent : context.reel.border,
@@ -323,7 +421,12 @@ class _PlanTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    // Wraps the badge under the title on narrow screens and
+                    // large font scales instead of overflowing.
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 2,
                       children: [
                         Text(
                           plan.title,
@@ -334,8 +437,7 @@ class _PlanTile extends StatelessWidget {
                             color: context.reel.text,
                           ),
                         ),
-                        if (plan.badge.isNotEmpty) ...[
-                          const SizedBox(width: 8),
+                        if (plan.badge.isNotEmpty)
                           Text(
                             plan.badge,
                             style: TextStyle(
@@ -344,7 +446,6 @@ class _PlanTile extends StatelessWidget {
                               color: accent,
                             ),
                           ),
-                        ],
                       ],
                     ),
                   ],
@@ -368,14 +469,15 @@ class _PlanTile extends StatelessWidget {
 }
 
 class _PlusPoint extends StatelessWidget {
-  const _PlusPoint({required this.text});
+  const _PlusPoint({required this.text, this.compact = false});
 
   final String text;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.only(bottom: compact ? 4 : 8),
       child: Row(
         children: [
           Text(
@@ -386,12 +488,14 @@ class _PlusPoint extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          Text(
-            text,
-            style: TextStyle(
-              fontFamily: 'Figtree',
-              fontSize: 15,
-              color: context.reel.text,
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontFamily: 'Figtree',
+                fontSize: compact ? 14 : 15,
+                color: context.reel.text,
+              ),
             ),
           ),
         ],

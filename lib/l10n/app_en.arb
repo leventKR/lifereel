@@ -300,7 +300,7 @@
     }
   },
   "channelsActiveBadge": "Active",
-  "channelsMomentCount": "{count} moments saved",
+  "channelsMomentCount": "{count, plural, =1{1 moment saved} other{{count} moments saved}}",
   "@channelsMomentCount": {
     "placeholders": {
       "count": {
@@ -333,7 +333,7 @@
   "addMomentSaveSingle": "Save This Moment",
   "addMomentSaveMultiple": "Save Photos",
   "addMomentVideoTooShort": "Video must be at least 1 second",
-  "addMomentPhotoCountShared": "{count} photos · {seconds} sec shared",
+  "addMomentPhotoCountShared": "{count, plural, =1{1 photo} other{{count} photos}} · {seconds} sec shared",
   "@addMomentPhotoCountShared": {
     "placeholders": {
       "count": {
@@ -423,7 +423,7 @@
       }
     }
   },
-  "monthFilmMissingDays": "{missingDays} days were skipped ({filledDays}/{totalDays}). Missing days are not included in the film.",
+  "monthFilmMissingDays": "{missingDays, plural, =1{1 day was skipped} other{{missingDays} days were skipped}} ({filledDays}/{totalDays}). Missing days are not included in the film.",
   "@monthFilmMissingDays": {
     "placeholders": {
       "missingDays": {
@@ -458,7 +458,7 @@
   "monthFilmSummaryFilledDays": "Filled Days",
   "monthFilmSummaryMissingDays": "Missing Days",
   "monthFilmSummaryEstimatedDuration": "Estimated Film Length",
-  "monthFilmSummaryDaysValue": "{count} days",
+  "monthFilmSummaryDaysValue": "{count, plural, =1{1 day} other{{count} days}}",
   "@monthFilmSummaryDaysValue": {
     "placeholders": {
       "count": {
@@ -466,7 +466,7 @@
       }
     }
   },
-  "monthFilmSummarySecondsValue": "{count} seconds",
+  "monthFilmSummarySecondsValue": "{count, plural, =1{1 second} other{{count} seconds}}",
   "@monthFilmSummarySecondsValue": {
     "placeholders": {
       "count": {
@@ -474,7 +474,7 @@
       }
     }
   },
-  "monthFilmProceedWithMissing": "{missingDays} days are missing. Missing days will be skipped without black frames, and a continuous {filledDays}-second video will be created. Do you want to continue?",
+  "monthFilmProceedWithMissing": "{missingDays, plural, =1{1 day is missing} other{{missingDays} days are missing}}. Missing days will be skipped without black frames, and a continuous {filledDays}-second video will be created. Do you want to continue?",
   "@monthFilmProceedWithMissing": {
     "placeholders": {
       "missingDays": {
@@ -526,7 +526,7 @@
     }
   },
   "yearFilmAllMonthsReady": "All 12 months are ready. Monthly films merge with their real durations.",
-  "yearFilmSomeMonthsReady": "{readyCount} months will merge. Missing months ({missingLabels}) are skipped.",
+  "yearFilmSomeMonthsReady": "{readyCount, plural, =1{1 month will be included} other{{readyCount} months will merge}}. Missing months ({missingLabels}) are skipped.",
   "@yearFilmSomeMonthsReady": {
     "placeholders": {
       "readyCount": {
@@ -560,7 +560,7 @@
   "spanSummaryReadyMonths": "Ready Months",
   "spanSummaryMissingMonths": "Missing Months",
   "spanSummaryMergeFormat": "Merge Format",
-  "spanSummaryReadyMonthsValue": "{count} months ({labels})",
+  "spanSummaryReadyMonthsValue": "{count, plural, =1{1 month} other{{count} months}} ({labels})",
   "@spanSummaryReadyMonthsValue": {
     "placeholders": {
       "count": {
@@ -571,7 +571,7 @@
       }
     }
   },
-  "spanSummaryMissingMonthsValue": "{count} months ({labels})",
+  "spanSummaryMissingMonthsValue": "{count, plural, =1{1 month} other{{count} months}} ({labels})",
   "@spanSummaryMissingMonthsValue": {
     "placeholders": {
       "count": {
@@ -584,7 +584,7 @@
   },
   "spanSummaryMissingMonthsNone": "None (12/12 ready)",
   "spanSummaryMergeFormatValue": "Merges with real durations",
-  "spanProceedWithMissingMonths": "{missingCount} monthly films are not created yet ({missingLabels}). The ready {readyCount} months will be merged continuously by skipping missing months. Do you want to continue?",
+  "spanProceedWithMissingMonths": "{missingCount, plural, =1{1 monthly film is not created yet} other{{missingCount} monthly films are not created yet}} ({missingLabels}). The ready months ({readyCount}) will be merged continuously by skipping missing months. Do you want to continue?",
   "@spanProceedWithMissingMonths": {
     "placeholders": {
       "missingCount": {
@@ -619,11 +619,11 @@
   "paywallTitlePlus": "Plus",
   "paywallHero": "Days add up,\nthe film grows.",
   "paywallBenefitWatermarkFree": "Clean film without watermark",
-  "paywallBenefitMusic": "Exclusive background music",
+  "paywallBenefitMusic": "Use your own music from your device",
   "paywallBenefitYearly": "Annual film and custom durations",
   "paywallBenefitChannels": "Second and multiple channel support",
   "paywallFreeTitle": "Free stays:",
-  "paywallFreeBody": "1 channel · 1 moment per day · Watermarked monthly film · Sharing",
+  "paywallFreeBody": "1 channel · 1 moment per day · 3 soundtracks · Watermarked monthly film · Sharing",
   "paywallRestorePurchase": "Restore purchase",
   "paywallContinueWatermarked": "Continue with watermark",
   "paywallContinueFree": "Stay free for now",
@@ -736,7 +736,7 @@
       }
     }
   },
-  "plusReasonMusic": "Plus for music",
+  "plusReasonMusic": "Plus for your own music",
   "plusReasonNewChannel": "Plus for new channel",
   "plusReasonYearlyFilm": "Plus for annual film",
   "plusReasonShortFilm": "Plus for 30 sec",
@@ -757,7 +757,7 @@
       }
     }
   },
-  "seedCompletedDays": "{count} days added",
+  "seedCompletedDays": "{count, plural, =1{1 day added} other{{count} days added}}",
   "@seedCompletedDays": {
     "placeholders": {
       "count": {
@@ -935,5 +935,34 @@
         "type": "int"
       }
     }
-  }
+  },
+  "musicPlusBadge": "Plus",
+  "musicPreviewTrack": "Preview {name}",
+  "@musicPreviewTrack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicStopPreview": "Stop preview",
+  "closeTooltip": "Close",
+  "paywallTrustTrial": "Nothing is charged today. Cancel before day {days} and you pay nothing.",
+  "@paywallTrustTrial": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallTrustRenews": "Renews automatically. Cancel anytime.",
+  "paywallTrustLifetime": "One-time purchase. No subscription.",
+  "paywallManageGooglePlay": "Manage or cancel anytime in Google Play › Subscriptions.",
+  "paywallManageAppStore": "Manage or cancel anytime in Settings › Apple ID › Subscriptions.",
+  "settingsPrivacyTitle": "Privacy & data",
+  "settingsPrivacyBody": "Your photos, videos and films are stored only on this device. LifeReel has no account and doesn't upload your moments anywhere.",
+  "photoRemoveTooltip": "Remove photo",
+  "onboardingHowBody": "Add a photo or video each day.\nAt the end of the month, your film is ready.",
+  "playerPlay": "Play",
+  "playerPause": "Pause"
 }

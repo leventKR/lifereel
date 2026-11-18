@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class LifeReelPalette extends ThemeExtension<LifeReelPalette> {
   const LifeReelPalette({
@@ -296,6 +297,19 @@ ThemeData buildLifeReelTheme([LifeReelPalette palette = LifeReelPalette.dark]) {
       centerTitle: false,
       foregroundColor: palette.text,
       iconTheme: IconThemeData(color: palette.text),
+      // A transparent app bar would otherwise guess light icons, which
+      // disappear on the cream light theme.
+      systemOverlayStyle: lifeReelOverlayStyle(palette.brightness),
     ),
   );
 }
+
+/// Status/navigation bar icons that stay readable on the app background.
+SystemUiOverlayStyle lifeReelOverlayStyle(Brightness brightness) =>
+    (brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark)
+        .copyWith(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+    );

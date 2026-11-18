@@ -6,6 +6,7 @@ import 'package:lifereel/src/data/app_database.dart';
 import 'package:lifereel/src/providers.dart';
 import 'package:lifereel/src/services/app_settings.dart';
 import 'package:lifereel/src/services/moment_ingest.dart';
+import 'package:lifereel/src/services/paywall_placement.dart';
 import 'package:lifereel/src/theme/lifereel_theme.dart';
 import 'package:lifereel/src/ui/add_moment_page.dart';
 import 'package:lifereel/src/ui/channel_bar.dart';
@@ -159,11 +160,22 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
   }
 
   Future<void> _openAdd(DateTime day, int channelId) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
         builder: (_) => AddMomentPage(day: day, channelId: channelId),
       ),
     );
+    if (saved == true) await _maybeFirstMomentPaywall();
+  }
+
+  /// Paywall A/B, `afterFirstMoment` arm: once the first moment's thumbnail
+  /// is in the calendar, offer Plus once.
+  Future<void> _maybeFirstMomentPaywall() async {
+    if (ref.read(plusProvider)) return;
+    if (!await takeFirstMomentPaywallSlot()) return;
+    await Future<void>.delayed(const Duration(milliseconds: 1400));
+    if (!mounted) return;
+    await showPaywall(context, ref, fromOnboarding: true);
   }
 
   Future<void> _openFilm(String which, DateTime month, int channelId) async {
@@ -500,35 +512,6 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                         ],
                       ),
                     ),
-                    for (final job in banner)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 12, 0),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                l10n.calendarBannerJobMessage(
-                                  job.dayId,
-                                  job.message,
-                                ),
-                                style: TextStyle(
-                                  color: job.running
-                                      ? context.reel.muted
-                                      : context.reel.danger,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                            if (!job.running)
-                              IconButton(
-                                onPressed: () => ref
-                                    .read(ingestProvider.notifier)
-                                    .dismiss(job.dayId),
-                                icon: const Icon(Icons.close, size: 16),
-                              ),
-                          ],
-                        ),
-                      ),
                     const Padding(
                       padding: EdgeInsets.only(top: 8, bottom: 4),
                       child: ChannelBar(),
@@ -545,7 +528,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                         ),
                       ),
                     Expanded(
-                      child: AnimatedSwitcher(
+                      child: Stack(
+                        children: [
+                          Positioned.fill(child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 280),
                           child: KeyedSubtree(
                           key: ValueKey(channel.id),
@@ -683,6 +668,59 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                             },
                           ),
                         ),
+                      )),
+                          // Overlay so ingest progress never shifts the grid
+                          // under the user's finger.
+                          if (banner.isNotEmpty)
+                            Positioned(
+                              left: 12,
+                              right: 12,
+                              bottom: 12,
+                              child: Material(
+                                color: context.reel.surface,
+                                elevation: 3,
+                                borderRadius: BorderRadius.circular(12),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 6),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                    for (final job in banner)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                l10n.calendarBannerJobMessage(
+                                  job.dayId,
+                                  job.message,
+                                ),
+                                style: TextStyle(
+                                  color: job.running
+                                      ? context.reel.muted
+                                      : context.reel.danger,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                            if (!job.running)
+                              IconButton(
+                                onPressed: () => ref
+                                    .read(ingestProvider.notifier)
+                                    .dismiss(job.dayId),
+                                tooltip: l10n.closeTooltip,
+                                icon: const Icon(Icons.close, size: 16),
+                              ),
+                          ],
+                        ),
+                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                     Padding(

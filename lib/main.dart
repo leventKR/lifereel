@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifereel/l10n/app_localizations.dart';
 import 'package:lifereel/src/providers.dart';
@@ -35,6 +36,11 @@ class LifeReelApp extends ConsumerWidget {
       locale: settings.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // Pages without an app bar get status bar icons that match the theme.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: lifeReelOverlayStyle(Theme.of(context).brightness),
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: const _LaunchGate(),
     );
   }

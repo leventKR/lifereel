@@ -69,6 +69,7 @@ class _FilmPlayerPageState extends State<FilmPlayerPage> {
               children: [
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
+                  tooltip: context.l10n.closeTooltip,
                   icon: const Icon(Icons.close, color: Colors.white),
                 ),
                 Expanded(
@@ -86,7 +87,12 @@ class _FilmPlayerPageState extends State<FilmPlayerPage> {
                           ? const CircularProgressIndicator()
                           : Text(_error!, style: const TextStyle(color: Colors.white)),
                     )
-                  : GestureDetector(
+                  : Semantics(
+                      button: true,
+                      label: controller.value.isPlaying
+                          ? context.l10n.playerPause
+                          : context.l10n.playerPlay,
+                      child: GestureDetector(
                       onTap: () {
                         if (controller.value.isPlaying) {
                           controller.pause();
@@ -107,6 +113,7 @@ class _FilmPlayerPageState extends State<FilmPlayerPage> {
                             ),
                         ],
                       ),
+                    ),
                     ),
             ),
           ],

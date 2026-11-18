@@ -81,6 +81,7 @@ class MusicPicker extends StatefulWidget {
     required this.onChoice,
     required this.onPickFile,
     this.pickedPath,
+    this.fileLocked = false,
   });
 
   final String choice;
@@ -89,6 +90,9 @@ class MusicPicker extends StatefulWidget {
   final ValueChanged<String> onChoice;
   final VoidCallback onPickFile;
   final String? pickedPath;
+
+  /// Music from the device is a Plus feature; bundled soundtracks are free.
+  final bool fileLocked;
 
   @override
   State<MusicPicker> createState() => _MusicPickerState();
@@ -220,6 +224,11 @@ class _MusicPickerState extends State<MusicPicker> {
                   isPlaying: isPlaying,
                   isBusy: isBusy,
                   canPreview: widget.pickedPath != null,
+                  plusBadge: widget.fileLocked ? l10n.musicPlusBadge : null,
+                  previewLabel: l10n.musicPreviewTrack(
+                    widget.fileLabel ?? l10n.musicFromFile,
+                  ),
+                  stopLabel: l10n.musicStopPreview,
                   onTap: widget.enabled ? widget.onPickFile : null,
                   onTogglePreview: widget.pickedPath != null
                       ? () => _togglePreview('file')
@@ -237,6 +246,8 @@ class _MusicPickerState extends State<MusicPicker> {
                 isPlaying: isPlaying,
                 isBusy: isBusy,
                 canPreview: canPreview,
+                previewLabel: l10n.musicPreviewTrack(labelFor(bed)),
+                stopLabel: l10n.musicStopPreview,
                 onTap: widget.enabled ? () => widget.onChoice(bed) : null,
                 onTogglePreview: canPreview ? () => _togglePreview(bed) : null,
               );
@@ -256,10 +267,16 @@ class _MusicPill extends StatelessWidget {
     required this.isBusy,
     required this.canPreview,
     required this.onTap,
+    required this.previewLabel,
+    required this.stopLabel,
     this.onTogglePreview,
+    this.plusBadge,
   });
 
   final String label;
+  final String previewLabel;
+  final String stopLabel;
+  final String? plusBadge;
   final bool selected;
   final bool isPlaying;
   final bool isBusy;
@@ -298,32 +315,54 @@ class _MusicPill extends StatelessWidget {
                 fontSize: 13,
               ),
             ),
+            if (plusBadge != null) ...[
+              const SizedBox(width: 6),
+              Icon(
+                Icons.lock_outline,
+                size: 13,
+                color: selected ? onActive : color,
+              ),
+              const SizedBox(width: 2),
+              Text(
+                plusBadge!,
+                style: TextStyle(
+                  color: selected ? onActive : color,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 11,
+                ),
+              ),
+            ],
             if (canPreview && onTogglePreview != null) ...[
               const SizedBox(width: 6),
-              GestureDetector(
-                onTap: onTogglePreview,
-                child: Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: selected
-                        ? onActive.withValues(alpha: 0.15)
-                        : color.withValues(alpha: 0.2),
-                  ),
-                  child: isBusy
-                      ? SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 1.5,
+              Semantics(
+                button: true,
+                label: isPlaying ? stopLabel : previewLabel,
+                excludeSemantics: true,
+                child: GestureDetector(
+                  onTap: onTogglePreview,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: selected
+                          ? onActive.withValues(alpha: 0.15)
+                          : color.withValues(alpha: 0.2),
+                    ),
+                    child: isBusy
+                        ? SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 1.5,
+                              color: selected ? onActive : color,
+                            ),
+                          )
+                        : Icon(
+                            isPlaying ? Icons.stop : Icons.play_arrow,
+                            size: 14,
                             color: selected ? onActive : color,
                           ),
-                        )
-                      : Icon(
-                          isPlaying ? Icons.stop : Icons.play_arrow,
-                          size: 14,
-                          color: selected ? onActive : color,
-                        ),
+                  ),
                 ),
               ),
             ],

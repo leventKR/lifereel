@@ -162,6 +162,28 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             ),
           ),
           const SizedBox(height: 28),
+          Text(
+            l10n.settingsPrivacyTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(Icons.lock_outline, size: 18, color: reel.muted),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  l10n.settingsPrivacyBody,
+                  style: TextStyle(color: reel.muted, height: 1.4),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 28),
           if (kDebugMode) ...[
             Text(
               l10n.settingsDeveloper,

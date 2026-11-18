@@ -40,7 +40,7 @@ class MusicMixer {
     val music = File(musicPath)
     val output = File(outputPath)
     require(film.exists()) { "Film yok" }
-    require(music.exists()) { "Müzik dosyası yok" }
+    require(music.exists()) { "Music file missing" }
     output.parentFile?.mkdirs()
     if (output.exists()) output.delete()
     val tmp = File(output.parentFile, "${output.name}.tmp")
@@ -77,10 +77,10 @@ class MusicMixer {
   }
 
   private fun mixPcm(film: ShortArray, music: ShortArray): ShortArray {
-    require(music.size >= 2) { "Müzik çok kısa" }
+    require(music.size >= 2) { "Music is too short" }
     val frames = film.size / 2
     val musicFrames = music.size / 2
-    require(frames > 0 && musicFrames > 0) { "Karışacak ses yok" }
+    require(frames > 0 && musicFrames > 0) { "No audio to mix" }
     val edge = FADE_FRAMES.coerceAtLeast(1)
     val fadeIn = MUSIC_FADE_IN_FRAMES.coerceAtLeast(1).coerceAtMost(frames)
     val fadeOut =
@@ -131,7 +131,7 @@ class MusicMixer {
   ): ShortArray {
     val cap = maxOutFrames.coerceIn(1, MAX_AUDIO_FRAMES)
     val decoded = readPcmWav(file, cap, startMs) ?: decodeCodec(file, cap, startMs)
-    require(decoded.samples.isNotEmpty()) { "Ses boş: ${file.name}" }
+    require(decoded.samples.isNotEmpty()) { "Audio is empty: ${file.name}" }
     return toContractPcm(decoded, cap)
   }
 
@@ -229,7 +229,7 @@ class MusicMixer {
       }
       val audioFormat = format ?: error("Ses izi yok: ${file.name}")
       require(track >= 0)
-      val mime = audioFormat.getString(MediaFormat.KEY_MIME) ?: error("Ses biçimi yok")
+      val mime = audioFormat.getString(MediaFormat.KEY_MIME) ?: error("Missing audio format")
       if (mime == MediaFormat.MIMETYPE_AUDIO_RAW) {
         return readRawTrack(extractor, track, audioFormat, maxOutFrames, startMs)
       }
@@ -254,11 +254,11 @@ class MusicMixer {
       val deadline = System.nanoTime() + TIMEOUT_NS
       val startUs = startMs * 1000L
       while (!outDone) {
-        if (System.nanoTime() > deadline) error("Ses çözümü zaman aşımı")
+        if (System.nanoTime() > deadline) error("Audio decode timed out")
         if (!inDone) {
           val inIndex = codec.dequeueInputBuffer(10_000)
           if (inIndex >= 0) {
-            val buf = codec.getInputBuffer(inIndex) ?: error("Kod çözücü tamponu yok")
+            val buf = codec.getInputBuffer(inIndex) ?: error("Decoder buffer unavailable")
             buf.clear()
             val size = extractor.readSampleData(buf, 0)
             if (size < 0) {
@@ -375,9 +375,9 @@ class MusicMixer {
   private fun toContractPcm(decoded: Decoded, maxOutFrames: Int): ShortArray {
     val channels = decoded.channels
     require(channels == 1 || channels == 2) { "Desteklenmeyen kanal: $channels" }
-    require(decoded.sampleRate > 0) { "Örnekleme hızı yok" }
+    require(decoded.sampleRate > 0) { "Missing sample rate" }
     val inFrames = decoded.samples.size / channels
-    require(inFrames > 0) { "Ses boş" }
+    require(inFrames > 0) { "Audio is empty" }
     val outFrames =
       ((inFrames.toLong() * ClipContract.AUDIO_SAMPLE_RATE) / decoded.sampleRate)
         .toInt()
@@ -439,11 +439,11 @@ class MusicMixer {
       val info = MediaCodec.BufferInfo()
       val deadline = System.nanoTime() + TIMEOUT_NS
       while (!outDone) {
-        if (System.nanoTime() > deadline) error("Ses encode zaman aşımı")
+        if (System.nanoTime() > deadline) error("Audio encode timed out")
         if (!inDone) {
           val inIndex = encoder.dequeueInputBuffer(10_000)
           if (inIndex >= 0) {
-            val buf = encoder.getInputBuffer(inIndex) ?: error("Kodlayıcı tamponu yok")
+            val buf = encoder.getInputBuffer(inIndex) ?: error("Encoder buffer unavailable")
             buf.clear()
             val remaining = bytes.remaining()
             if (remaining == 0) {
@@ -458,7 +458,7 @@ class MusicMixer {
             } else {
               val max = minOf(buf.capacity(), remaining)
               val n = max - (max % 4)
-              require(n > 0) { "AAC tamponu çok küçük" }
+              require(n > 0) { "AAC buffer too small" }
               val dup = bytes.duplicate()
               dup.limit(bytes.position() + n)
               buf.put(dup)
@@ -499,7 +499,7 @@ class MusicMixer {
             }
         }
       }
-      return EncodedAudio(outFormat ?: error("AAC biçimi yok"), packets)
+      return EncodedAudio(outFormat ?: error("Missing AAC format"), packets)
     } finally {
       if (started) {
         try {
@@ -526,7 +526,7 @@ class MusicMixer {
           break
         }
       }
-      require(videoTrack >= 0) { "Filmde görüntü yok" }
+      require(videoTrack >= 0) { "Film has no video track" }
       val muxVideo = muxer.addTrack(extractor.getTrackFormat(videoTrack))
       val muxAudio = muxer.addTrack(audio.format)
       muxer.start()
@@ -607,7 +607,7 @@ class MusicMixer {
     var off = 0
     while (off < dest.size) {
       val n = input.read(dest, off, dest.size - off)
-      if (n < 0) error("Ses dosyası kesik")
+      if (n < 0) error("Audio file is truncated")
       off += n
     }
   }

@@ -198,7 +198,8 @@ class _MonthFilmPageState extends ConsumerState<MonthFilmPage> {
   Future<void> _startRender() async {
     if (_moments.isEmpty || _running) return;
     if (_musicChoice == 'file' && _pickedPath == null) return;
-    if (_musicPath != null &&
+    // Bundled soundtracks are free; only music picked from the device is Plus.
+    if (_musicChoice == 'file' &&
         !await ensurePlus(context, ref, reason: context.l10n.plusReasonMusic)) {
       return;
     }
@@ -237,7 +238,7 @@ class _MonthFilmPageState extends ConsumerState<MonthFilmPage> {
   }
 
   Future<void> _chooseMusic(String choice) async {
-    if (choice != 'none' &&
+    if (choice == 'file' &&
         !await ensurePlus(context, ref, reason: context.l10n.plusReasonMusic)) {
       return;
     }
@@ -650,6 +651,7 @@ class _MonthFilmPageState extends ConsumerState<MonthFilmPage> {
           onChoice: _chooseMusic,
           onPickFile: _pickMusic,
           pickedPath: _pickedPath,
+          fileLocked: !ref.watch(plusProvider),
         ),
         if (_musicChoice == 'file' && _pickedPath != null) ...[
           const SizedBox(height: 16),
