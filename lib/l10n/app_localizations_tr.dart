@@ -1105,4 +1105,47 @@ class AppLocalizationsTr extends AppLocalizations {
   String pocError(String message) {
     return 'HATA: $message';
   }
+
+  @override
+  String get plusPlanLifetime => 'Ömür boyu';
+
+  @override
+  String get plusFoundingBadge => 'Kurucu üye';
+
+  @override
+  String plusTrialDaysThenYearly(int days, String price) {
+    return '$days gün ücretsiz, sonra yıllık $price';
+  }
+
+  @override
+  String plusTrialDaysThenMonthly(int days, String price) {
+    return '$days gün ücretsiz, sonra aylık $price';
+  }
+
+  @override
+  String plusTrialDaysYearlyNoPrice(int days) {
+    return '$days gün ücretsiz, sonra yıllık faturalanır';
+  }
+
+  @override
+  String plusYearlyNoTrial(String price) {
+    return 'Yıllık $price · istediğin zaman iptal et';
+  }
+
+  @override
+  String plusMonthlyNoTrial(String price) {
+    return 'Aylık $price · istediğin zaman iptal et';
+  }
+
+  @override
+  String get plusMonthlyNoPrice =>
+      'Aylık faturalanır · istediğin zaman iptal et';
+
+  @override
+  String get plusLifetimeHint => 'Tek seferlik ödeme · süresiz senin';
+
+  @override
+  String paywallCtaStartTrial(int days) {
+    return '$days günlük ücretsiz denemeyi başlat';
+  }
 }

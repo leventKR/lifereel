@@ -1965,6 +1965,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ERROR: {message}'**
   String pocError(String message);
+
+  /// No description provided for @plusPlanLifetime.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime'**
+  String get plusPlanLifetime;
+
+  /// No description provided for @plusFoundingBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Founding member'**
+  String get plusFoundingBadge;
+
+  /// No description provided for @plusTrialDaysThenYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days free, then {price}/year'**
+  String plusTrialDaysThenYearly(int days, String price);
+
+  /// No description provided for @plusTrialDaysThenMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days free, then {price}/month'**
+  String plusTrialDaysThenMonthly(int days, String price);
+
+  /// No description provided for @plusTrialDaysYearlyNoPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days free, then billed yearly'**
+  String plusTrialDaysYearlyNoPrice(int days);
+
+  /// No description provided for @plusYearlyNoTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/year · cancel anytime'**
+  String plusYearlyNoTrial(String price);
+
+  /// No description provided for @plusMonthlyNoTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/month · cancel anytime'**
+  String plusMonthlyNoTrial(String price);
+
+  /// No description provided for @plusMonthlyNoPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed monthly · cancel anytime'**
+  String get plusMonthlyNoPrice;
+
+  /// No description provided for @plusLifetimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time purchase · yours forever'**
+  String get plusLifetimeHint;
+
+  /// No description provided for @paywallCtaStartTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Start {days}-day free trial'**
+  String paywallCtaStartTrial(int days);
 }
 
 class _AppLocalizationsDelegate

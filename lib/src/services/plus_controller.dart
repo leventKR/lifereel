@@ -18,17 +18,27 @@ class PlusPlan {
     required this.priceString,
     required this.badge,
     required this.trialHint,
+    this.trialDays = 0,
     this.package,
   });
 
-  /// `monthly` | `yearly`
+  /// `yearly` | `monthly` | `lifetime`
   final String id;
   final String title;
   final String priceString;
   final String badge;
   final String trialHint;
+
+  /// Free-trial length offered by the store for this plan; 0 when none.
+  final int trialDays;
   final Package? package;
 }
+
+/// Launch plan: 7-day trial on yearly only. Real values come from the store;
+/// this is what placeholder plans show when the store is unavailable.
+const _placeholderYearlyTrialDays = 7;
+
+const _planOrder = {'yearly': 0, 'monthly': 1, 'lifetime': 2};
 
 class PlusController extends StateNotifier<bool> {
   PlusController() : super(false) {
@@ -91,49 +101,89 @@ class PlusController extends StateNotifier<bool> {
       offeringsError = l10n.errorStoreNotLinked;
     }
     plans = plans
-        .map(
-          (p) => PlusPlan(
-            id: p.id,
-            title: p.id == 'yearly' ? l10n.yearly : l10n.monthly,
-            priceString: p.priceString,
-            badge: p.id == 'yearly' ? l10n.bestValue : '',
-            trialHint: _trialHint(l10n, p.id, p.priceString),
-            package: p.package,
-          ),
-        )
+        .map((p) => _plan(l10n, p.id, p.priceString, p.trialDays, p.package))
         .toList();
     _publish();
   }
 
-  static String _trialHint(AppLocalizations l10n, String id, String price) {
+  static PlusPlan _plan(
+    AppLocalizations l10n,
+    String id,
+    String price,
+    int trialDays, [
+    Package? package,
+  ]) {
+    return PlusPlan(
+      id: id,
+      title: switch (id) {
+        'yearly' => l10n.yearly,
+        'lifetime' => l10n.plusPlanLifetime,
+        _ => l10n.monthly,
+      },
+      priceString: price,
+      badge: switch (id) {
+        'yearly' => l10n.bestValue,
+        'lifetime' => l10n.plusFoundingBadge,
+        _ => '',
+      },
+      trialHint: _trialHint(l10n, id, price, trialDays),
+      trialDays: trialDays,
+      package: package,
+    );
+  }
+
+  static String _trialHint(
+    AppLocalizations l10n,
+    String id,
+    String price,
+    int trialDays,
+  ) {
     final hasPrice = price.isNotEmpty && price != '—';
-    if (id == 'yearly') {
-      return hasPrice
-          ? l10n.plusTrialYearlyWithPrice(price)
-          : l10n.plusTrialYearly;
+    switch (id) {
+      case 'lifetime':
+        return l10n.plusLifetimeHint;
+      case 'yearly':
+        if (trialDays > 0) {
+          return hasPrice
+              ? l10n.plusTrialDaysThenYearly(trialDays, price)
+              : l10n.plusTrialDaysYearlyNoPrice(trialDays);
+        }
+        return hasPrice ? l10n.plusYearlyNoTrial(price) : l10n.yearly;
+      default:
+        if (trialDays > 0 && hasPrice) {
+          return l10n.plusTrialDaysThenMonthly(trialDays, price);
+        }
+        return hasPrice
+            ? l10n.plusMonthlyNoTrial(price)
+            : l10n.plusMonthlyNoPrice;
     }
-    return hasPrice
-        ? l10n.plusTrialMonthlyWithPrice(price)
-        : l10n.plusTrialMonthly;
+  }
+
+  /// Free-trial length in days from the store product (Play: free phase of
+  /// the default offer; App Store: a zero-priced introductory offer).
+  static int _trialDaysOf(StoreProduct product) {
+    int toDays(PeriodUnit unit, int value) => switch (unit) {
+          PeriodUnit.day => value,
+          PeriodUnit.week => value * 7,
+          PeriodUnit.month => value * 30,
+          PeriodUnit.year => value * 365,
+          PeriodUnit.unknown => 0,
+        };
+    final free = product.defaultOption?.freePhase?.billingPeriod;
+    if (free != null) return toDays(free.unit, free.value);
+    final intro = product.introductoryPrice;
+    if (intro != null && intro.price == 0) {
+      return toDays(intro.periodUnit, intro.periodNumberOfUnits);
+    }
+    return 0;
   }
 
   static List<PlusPlan> _placeholderPlans(Locale locale) {
     final l10n = lookupAppLocalizations(locale);
     return [
-      PlusPlan(
-        id: 'yearly',
-        title: l10n.yearly,
-        priceString: '—',
-        badge: l10n.bestValue,
-        trialHint: l10n.plusTrialYearly,
-      ),
-      PlusPlan(
-        id: 'monthly',
-        title: l10n.monthly,
-        priceString: '—',
-        badge: '',
-        trialHint: l10n.plusTrialMonthly,
-      ),
+      _plan(l10n, 'yearly', '—', _placeholderYearlyTrialDays),
+      _plan(l10n, 'monthly', '—', 0),
+      _plan(l10n, 'lifetime', '—', 0),
     ];
   }
 
@@ -153,26 +203,33 @@ class PlusController extends StateNotifier<bool> {
       for (final pkg in current.availablePackages) {
         final product = pkg.storeProduct;
         final id = product.identifier;
-        final isYearly = pkg.packageType == PackageType.annual ||
+        final String planId;
+        if (pkg.packageType == PackageType.lifetime ||
+            id.startsWith(plusLifetimeProductId)) {
+          planId = 'lifetime';
+        } else if (pkg.packageType == PackageType.annual ||
             id.contains('year') ||
-            id == plusYearlyProductId;
-        final isMonthly = pkg.packageType == PackageType.monthly ||
+            id.startsWith(plusYearlyProductId)) {
+          planId = 'yearly';
+        } else if (pkg.packageType == PackageType.monthly ||
             id.contains('month') ||
-            id == plusMonthlyProductId;
-        if (!isYearly && !isMonthly) continue;
-        final planId = isYearly ? 'yearly' : 'monthly';
+            id.startsWith(plusMonthlyProductId)) {
+          planId = 'monthly';
+        } else {
+          continue;
+        }
+        if (built.any((p) => p.id == planId)) continue;
         built.add(
-          PlusPlan(
-            id: planId,
-            title: isYearly ? l10n.yearly : l10n.monthly,
-            priceString: product.priceString,
-            badge: isYearly ? l10n.bestValue : '',
-            trialHint: _trialHint(l10n, planId, product.priceString),
-            package: pkg,
+          _plan(
+            l10n,
+            planId,
+            product.priceString,
+            planId == 'lifetime' ? 0 : _trialDaysOf(product),
+            pkg,
           ),
         );
       }
-      built.sort((a, b) => a.id == 'yearly' ? -1 : 1);
+      built.sort((a, b) => _planOrder[a.id]!.compareTo(_planOrder[b.id]!));
       plans = built.isEmpty ? _placeholderPlans(_locale) : built;
     } catch (_) {
       offeringsError = l10n.errorPackagesLoadFailed;

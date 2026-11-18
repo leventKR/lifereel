@@ -877,5 +877,63 @@
         "type": "String"
       }
     }
+  },
+  "plusPlanLifetime": "Lifetime",
+  "plusFoundingBadge": "Founding member",
+  "plusTrialDaysThenYearly": "{days} days free, then {price}/year",
+  "@plusTrialDaysThenYearly": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plusTrialDaysThenMonthly": "{days} days free, then {price}/month",
+  "@plusTrialDaysThenMonthly": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plusTrialDaysYearlyNoPrice": "{days} days free, then billed yearly",
+  "@plusTrialDaysYearlyNoPrice": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "plusYearlyNoTrial": "{price}/year · cancel anytime",
+  "@plusYearlyNoTrial": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plusMonthlyNoTrial": "{price}/month · cancel anytime",
+  "@plusMonthlyNoTrial": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plusMonthlyNoPrice": "Billed monthly · cancel anytime",
+  "plusLifetimeHint": "One-time purchase · yours forever",
+  "paywallCtaStartTrial": "Start {days}-day free trial",
+  "@paywallCtaStartTrial": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   }
 }

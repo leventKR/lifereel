@@ -17,6 +17,10 @@ const plusEntitlementId = 'plus';
 const plusMonthlyProductId = 'lifereel_plus_monthly';
 const plusYearlyProductId = 'lifereel_plus_yearly';
 
+/// Non-consumable one-time product. Shown only while it is in the current
+/// RevenueCat offering (founding-member window is controlled there).
+const plusLifetimeProductId = 'lifereel_plus_lifetime';
+
 /// Key for the store this build runs against (Play on Android, App Store on iOS).
 String get revenueCatApiKey =>
     Platform.isIOS ? revenueCatIosApiKey : revenueCatAndroidApiKey;

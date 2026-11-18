@@ -17,21 +17,28 @@ void main() {
       // Wait for microtask _init to execute
       await Future<void>.delayed(Duration.zero);
 
-      expect(controller.plans.length, 2);
-      expect(controller.plans.map((p) => p.id), containsAll(['yearly', 'monthly']));
+      expect(controller.plans.map((p) => p.id), ['yearly', 'monthly', 'lifetime']);
       expect(controller.offeringsError, 'The store product is not connected yet.');
 
       final yearly = controller.planById('yearly');
       expect(yearly, isNotNull);
       expect(yearly?.title, 'Yearly');
       expect(yearly?.badge, 'Best value');
+      expect(yearly?.trialDays, 7);
+      expect(yearly?.trialHint, '7 days free, then billed yearly');
 
       final monthly = controller.planById('monthly');
       expect(monthly, isNotNull);
       expect(monthly?.title, 'Monthly');
+      expect(monthly?.trialDays, 0);
+      expect(monthly?.trialHint, 'Billed monthly · cancel anytime');
 
-      final nonExistent = controller.planById('lifetime');
-      expect(nonExistent, isNull);
+      final lifetime = controller.planById('lifetime');
+      expect(lifetime?.title, 'Lifetime');
+      expect(lifetime?.badge, 'Founding member');
+      expect(lifetime?.trialHint, 'One-time purchase · yours forever');
+
+      expect(controller.planById('weekly'), isNull);
     });
 
     test('debug lock toggle changes entitled state accurately', () async {

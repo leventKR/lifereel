@@ -42,7 +42,7 @@ void main() {
 
     // Paywall should now be displayed
     expect(find.byType(PaywallPage), findsOneWidget);
-    expect(find.text('Try 3 days free'), findsOneWidget);
+    expect(find.text('Start 7-day free trial'), findsOneWidget);
     expect(find.text('Continue with watermark'), findsOneWidget);
 
     // Dismiss Paywall by tapping 'Continue with watermark'

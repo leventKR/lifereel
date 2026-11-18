@@ -97,10 +97,9 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
         (plans.isEmpty ? null : plans.first);
     final ctaPrice = selected?.priceString;
     final hasPrice = ctaPrice != null && ctaPrice != '—';
-    final ctaLabel = widget.fromOnboarding
-        ? (hasPrice
-            ? l10n.paywallOnboardingCtaWithPrice(ctaPrice)
-            : l10n.paywallOnboardingCtaNoPrice)
+    final trialDays = selected?.trialDays ?? 0;
+    final ctaLabel = trialDays > 0
+        ? l10n.paywallCtaStartTrial(trialDays)
         : (hasPrice
             ? l10n.paywallRegularCtaWithPrice(ctaPrice)
             : l10n.paywallRegularCtaNoPrice);

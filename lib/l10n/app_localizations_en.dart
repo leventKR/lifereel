@@ -1113,4 +1113,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String pocError(String message) {
     return 'ERROR: $message';
   }
+
+  @override
+  String get plusPlanLifetime => 'Lifetime';
+
+  @override
+  String get plusFoundingBadge => 'Founding member';
+
+  @override
+  String plusTrialDaysThenYearly(int days, String price) {
+    return '$days days free, then $price/year';
+  }
+
+  @override
+  String plusTrialDaysThenMonthly(int days, String price) {
+    return '$days days free, then $price/month';
+  }
+
+  @override
+  String plusTrialDaysYearlyNoPrice(int days) {
+    return '$days days free, then billed yearly';
+  }
+
+  @override
+  String plusYearlyNoTrial(String price) {
+    return '$price/year · cancel anytime';
+  }
+
+  @override
+  String plusMonthlyNoTrial(String price) {
+    return '$price/month · cancel anytime';
+  }
+
+  @override
+  String get plusMonthlyNoPrice => 'Billed monthly · cancel anytime';
+
+  @override
+  String get plusLifetimeHint => 'One-time purchase · yours forever';
+
+  @override
+  String paywallCtaStartTrial(int days) {
+    return 'Start $days-day free trial';
+  }
 }

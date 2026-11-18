@@ -323,5 +323,15 @@
   "pocTrackSummary": "Kanallar: video={allHaveVideo} audio={allHaveAudio}",
   "pocGoalSummary": "Hedef: <=1500ms/klip, remux <=3000ms",
   "pocReportPath": "Rapor: {path}",
-  "pocError": "HATA: {message}"
+  "pocError": "HATA: {message}",
+  "plusPlanLifetime": "Ömür boyu",
+  "plusFoundingBadge": "Kurucu üye",
+  "plusTrialDaysThenYearly": "{days} gün ücretsiz, sonra yıllık {price}",
+  "plusTrialDaysThenMonthly": "{days} gün ücretsiz, sonra aylık {price}",
+  "plusTrialDaysYearlyNoPrice": "{days} gün ücretsiz, sonra yıllık faturalanır",
+  "plusYearlyNoTrial": "Yıllık {price} · istediğin zaman iptal et",
+  "plusMonthlyNoTrial": "Aylık {price} · istediğin zaman iptal et",
+  "plusMonthlyNoPrice": "Aylık faturalanır · istediğin zaman iptal et",
+  "plusLifetimeHint": "Tek seferlik ödeme · süresiz senin",
+  "paywallCtaStartTrial": "{days} günlük ücretsiz denemeyi başlat"
 }
