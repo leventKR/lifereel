@@ -602,7 +602,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get monthFilmReadyUpsellBody =>
-      'Filigranı kaldırmak ve müzik eklemek için Plus.';
+      'Hemen izle. Plus ile filigranı kaldırabilir ve kendi müziğini kullanabilirsin.';
 
   @override
   String monthFilmTitleReady(String monthName) {
@@ -1202,4 +1202,73 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get playerPause => 'Duraklat';
+
+  @override
+  String get watchFilm => 'Filmi izle';
+
+  @override
+  String get filmEndCardTitle => 'Filmini beğendin mi?';
+
+  @override
+  String get filmEndCardBody =>
+      'Plus ile filigranı kaldır, kendi müziğini kullan.';
+
+  @override
+  String get filmEndCardUpgrade => 'Filigranı kaldır';
+
+  @override
+  String get filmEndCardReplay => 'Tekrar izle';
+
+  @override
+  String calendarProgressMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bu ay $count gün kaydedildi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarProgressStreak(int days) {
+    return '$days günlük seri';
+  }
+
+  @override
+  String get reminderSheetTitle => 'Yarın hatırlatayım mı?';
+
+  @override
+  String get reminderSheetBody =>
+      'Ay filmin bir günü kaçırmasın diye günde bir kısa hatırlatma.';
+
+  @override
+  String reminderSheetConfirm(String time) {
+    return '$time saatinde hatırlat';
+  }
+
+  @override
+  String get notNow => 'Şimdi değil';
+
+  @override
+  String get settingsReminder => 'Günlük hatırlatma';
+
+  @override
+  String settingsReminderTime(String time) {
+    return 'Her gün $time';
+  }
+
+  @override
+  String get settingsReminderHint => 'O gün an eklediysen hatırlatma gelmez.';
+
+  @override
+  String get settingsReminderDenied =>
+      'LifeReel bildirimleri kapalı. Sistem ayarlarından açabilirsin.';
+
+  @override
+  String get reminderNotificationTitle => 'Bugünden bir saniye?';
+
+  @override
+  String reminderNotificationBody(String month) {
+    return '$month filmin seni bekliyor.';
+  }
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifereel/poc_page.dart';
 import 'package:lifereel/src/providers.dart';
 import 'package:lifereel/src/services/app_settings.dart';
+import 'package:lifereel/src/services/daily_reminder.dart';
 import 'package:lifereel/src/theme/lifereel_theme.dart';
 import 'package:lifereel/src/ui/friendly_error.dart';
 import 'package:lifereel/src/ui/l10n_ext.dart';
@@ -127,6 +128,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 .read(appSettingsProvider.notifier)
                 .setThemeMode(ThemeMode.light),
           ),
+          const SizedBox(height: 28),
+          _ReminderRow(),
           const SizedBox(height: 28),
           Text(
             l10n.language,
@@ -371,6 +374,71 @@ class _SettingsTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ReminderRow extends ConsumerStatefulWidget {
+  @override
+  ConsumerState<_ReminderRow> createState() => _ReminderRowState();
+}
+
+class _ReminderRowState extends ConsumerState<_ReminderRow> {
+  bool _denied = false;
+
+  Future<void> _toggle(bool on) async {
+    final ctrl = ref.read(reminderProvider.notifier);
+    if (on) {
+      final ok = await ctrl.enable();
+      if (mounted) setState(() => _denied = !ok);
+    } else {
+      await ctrl.disable();
+      if (mounted) setState(() => _denied = false);
+    }
+  }
+
+  Future<void> _pickTime(TimeOfDay current) async {
+    final picked = await showTimePicker(context: context, initialTime: current);
+    if (picked != null) {
+      await ref.read(reminderProvider.notifier).setTime(picked);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reel = context.reel;
+    final l10n = context.l10n;
+    final reminder = ref.watch(reminderProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MergeSemantics(
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.settingsReminder,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              Switch(value: reminder.enabled, onChanged: _toggle),
+            ],
+          ),
+        ),
+        if (reminder.enabled)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => _pickTime(reminder.time),
+              icon: const Icon(Icons.schedule, size: 18),
+              label: Text(l10n.settingsReminderTime(reminder.time.format(context))),
+            ),
+          ),
+        Text(
+          _denied ? l10n.settingsReminderDenied : l10n.settingsReminderHint,
+          style: TextStyle(color: reel.muted, height: 1.35),
+        ),
+      ],
     );
   }
 }

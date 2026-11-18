@@ -620,7 +620,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get monthFilmReadyUpsellBody =>
-      'Get Plus to remove the watermark and add music.';
+      'Watch it now. With Plus you can remove the watermark and use your own music.';
 
   @override
   String monthFilmTitleReady(String monthName) {
@@ -1274,4 +1274,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playerPause => 'Pause';
+
+  @override
+  String get watchFilm => 'Watch film';
+
+  @override
+  String get filmEndCardTitle => 'Like your film?';
+
+  @override
+  String get filmEndCardBody =>
+      'Remove the watermark and use your own music with Plus.';
+
+  @override
+  String get filmEndCardUpgrade => 'Remove watermark';
+
+  @override
+  String get filmEndCardReplay => 'Watch again';
+
+  @override
+  String calendarProgressMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days captured this month',
+      one: '1 day captured this month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarProgressStreak(int days) {
+    return '$days-day streak';
+  }
+
+  @override
+  String get reminderSheetTitle => 'Want a nudge tomorrow?';
+
+  @override
+  String get reminderSheetBody =>
+      'One quick reminder a day, so your month film doesn\'t miss a day.';
+
+  @override
+  String reminderSheetConfirm(String time) {
+    return 'Remind me at $time';
+  }
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get settingsReminder => 'Daily reminder';
+
+  @override
+  String settingsReminderTime(String time) {
+    return 'Every day at $time';
+  }
+
+  @override
+  String get settingsReminderHint =>
+      'Skipped on days you\'ve already added a moment.';
+
+  @override
+  String get settingsReminderDenied =>
+      'Notifications are off for LifeReel. Turn them on in system settings.';
+
+  @override
+  String get reminderNotificationTitle => 'One second from today?';
+
+  @override
+  String reminderNotificationBody(String month) {
+    return 'Your $month film is waiting.';
+  }
 }

@@ -30,9 +30,12 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
   String? _message;
   bool _busy = false;
 
+  final ScrollController _scroll = ScrollController();
+
   @override
   void dispose() {
     _enter.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -119,9 +122,27 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
             ? l10n.paywallManageAppStore
             : l10n.paywallManageGooglePlay,
     ].join(' ');
-    // Short phones (e.g. 360x640 dp) must show all three plans without
-    // scrolling: tighten type and spacing and drop the hero line.
-    final compact = MediaQuery.sizeOf(context).height < 720;
+    // Short phones (e.g. 360x640 dp) and large font scales must show the
+    // plans without scrolling: tighten type and spacing, drop the hero line
+    // and put the plans before the benefit list. Height is measured in
+    // "text lines", so 1.3x-1.6x font on a normal phone counts as short.
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final compact = MediaQuery.sizeOf(context).height / textScale < 720;
+    final planTiles = [
+      for (final plan in plans)
+        _PlanTile(
+          plan: plan,
+          selected: plan.id == (selected?.id ?? _planId),
+          compact: compact,
+          onTap: _busy ? null : () => setState(() => _planId = plan.id),
+        ),
+    ];
+    final benefits = [
+      _PlusPoint(text: l10n.paywallBenefitWatermarkFree, compact: compact),
+      _PlusPoint(text: l10n.paywallBenefitMusic, compact: compact),
+      _PlusPoint(text: l10n.paywallBenefitYearly, compact: compact),
+      _PlusPoint(text: l10n.paywallBenefitChannels, compact: compact),
+    ];
 
     // The paywall background is always dark, in both themes.
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -162,8 +183,11 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                           ),
                         ),
                         Expanded(
-                          child: LayoutBuilder(
+                          child: _ScrollHint(
+                            controller: _scroll,
+                            child: LayoutBuilder(
                             builder: (context, box) => SingleChildScrollView(
+                              controller: _scroll,
                               padding: EdgeInsets.fromLTRB(
                                 28,
                                 compact ? 0 : 8,
@@ -230,47 +254,14 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                                       ),
                                     ],
                                     SizedBox(height: compact ? 12 : 20),
-                                    _PlusPoint(
-                                      text: l10n.paywallBenefitWatermarkFree,
-                                      compact: compact,
-                                    ),
-                                    _PlusPoint(
-                                      text: l10n.paywallBenefitMusic,
-                                      compact: compact,
-                                    ),
-                                    _PlusPoint(
-                                      text: l10n.paywallBenefitYearly,
-                                      compact: compact,
-                                    ),
-                                    _PlusPoint(
-                                      text: l10n.paywallBenefitChannels,
-                                      compact: compact,
-                                    ),
-                                    SizedBox(height: compact ? 8 : 16),
-                                    for (final plan in plans)
-                                      _PlanTile(
-                                        plan: plan,
-                                        selected:
-                                            plan.id ==
-                                            (selected?.id ?? _planId),
-                                        compact: compact,
-                                        onTap: _busy
-                                            ? null
-                                            : () => setState(
-                                                () => _planId = plan.id,
-                                              ),
-                                      ),
-                                    if (selected != null) ...[
+                                    if (compact) ...[
+                                      ...planTiles,
                                       const SizedBox(height: 8),
-                                      Text(
-                                        selected.trialHint,
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontFamily: 'Figtree',
-                                          fontSize: 13,
-                                          color: context.reel.muted,
-                                        ),
-                                      ),
+                                      ...benefits,
+                                    ] else ...[
+                                      ...benefits,
+                                      const SizedBox(height: 16),
+                                      ...planTiles,
                                     ],
                                     SizedBox(height: compact ? 16 : 24),
                                     Divider(
@@ -311,6 +302,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                               ),
                             ),
                           ),
+                          ),
                         ),
                         Padding(
                           padding: EdgeInsets.fromLTRB(
@@ -321,6 +313,22 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                           ),
                           child: Column(
                             children: [
+                              // The price summary lives in the fixed footer so
+                              // it is never pushed off-screen by a reason line
+                              // or a large font.
+                              if (selected != null &&
+                                  selected.trialHint.isNotEmpty) ...[
+                                Text(
+                                  selected.trialHint,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontFamily: 'Figtree',
+                                    fontSize: 13,
+                                    color: context.reel.text,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                              ],
                               Text(
                                 trustLine,
                                 textAlign: TextAlign.center,
@@ -341,28 +349,43 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                                   ),
                                 ),
                               ),
-                              TextButton(
-                                style: compact
-                                    ? TextButton.styleFrom(
-                                        visualDensity: VisualDensity.compact,
-                                      )
-                                    : null,
-                                onPressed: _busy ? null : _restore,
-                                child: Text(l10n.paywallRestorePurchase),
-                              ),
-                              TextButton(
-                                style: compact
-                                    ? TextButton.styleFrom(
-                                        visualDensity: VisualDensity.compact,
-                                      )
-                                    : null,
-                                onPressed: _busy ? null : _dismiss,
-                                child: Text(
-                                  widget.fromOnboarding
-                                      ? l10n.paywallContinueWatermarked
-                                      : l10n.paywallContinueFree,
-                                  style: TextStyle(color: context.reel.muted),
-                                ),
+                              Wrap(
+                                // On short screens both links share one row.
+                                alignment: WrapAlignment.center,
+                                spacing: compact ? 4 : 0,
+                                direction: compact
+                                    ? Axis.horizontal
+                                    : Axis.vertical,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  TextButton(
+                                    style: compact
+                                        ? TextButton.styleFrom(
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                          )
+                                        : null,
+                                    onPressed: _busy ? null : _restore,
+                                    child: Text(l10n.paywallRestorePurchase),
+                                  ),
+                                  TextButton(
+                                    style: compact
+                                        ? TextButton.styleFrom(
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                          )
+                                        : null,
+                                    onPressed: _busy ? null : _dismiss,
+                                    child: Text(
+                                      widget.fromOnboarding
+                                          ? l10n.paywallContinueWatermarked
+                                          : l10n.paywallContinueFree,
+                                      style: TextStyle(
+                                        color: context.reel.muted,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
@@ -377,6 +400,87 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
         ],
       ),
     ),
+    );
+  }
+}
+
+/// Fades the bottom edge and shows a chevron while there is more content
+/// below, so cut-off lines read as "scroll for more" instead of a bug.
+class _ScrollHint extends StatefulWidget {
+  const _ScrollHint({required this.controller, required this.child});
+
+  final ScrollController controller;
+  final Widget child;
+
+  @override
+  State<_ScrollHint> createState() => _ScrollHintState();
+}
+
+class _ScrollHintState extends State<_ScrollHint> {
+  bool _more = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_update);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_update);
+    super.dispose();
+  }
+
+  void _update() {
+    if (!mounted || !widget.controller.hasClients) return;
+    final pos = widget.controller.position;
+    final more = pos.maxScrollExtent - pos.pixels > 8;
+    if (more != _more) setState(() => _more = more);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (_) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+        return false;
+      },
+      child: Stack(
+        children: [
+          Positioned.fill(child: widget.child),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: _more ? 1 : 0,
+                duration: const Duration(milliseconds: 160),
+                child: Container(
+                  height: 40,
+                  alignment: Alignment.bottomCenter,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        context.reel.bg.withValues(alpha: 0),
+                        context.reel.bg,
+                      ],
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.keyboard_arrow_down,
+                    size: 20,
+                    color: context.reel.muted,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

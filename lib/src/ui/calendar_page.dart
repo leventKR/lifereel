@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifereel/src/data/app_database.dart';
 import 'package:lifereel/src/providers.dart';
 import 'package:lifereel/src/services/app_settings.dart';
+import 'package:lifereel/src/services/daily_reminder.dart';
 import 'package:lifereel/src/services/moment_ingest.dart';
 import 'package:lifereel/src/services/paywall_placement.dart';
 import 'package:lifereel/src/theme/lifereel_theme.dart';
@@ -40,6 +41,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
   final Set<int> _monthPrefetched = {};
   Map<String, DayMoment>? _lastPrefetchMoments;
   int _jumpToken = 0;
+  String? _reminderSignature;
+  bool _reminderOfferDone = false;
+  bool _reminderOfferBusy = false;
 
   @override
   void initState() {
@@ -411,6 +415,145 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
     }
   }
 
+  static String _todayId() {
+    final d = DateTime.now();
+    return '${d.year.toString().padLeft(4, '0')}-'
+        '${d.month.toString().padLeft(2, '0')}-'
+        '${d.day.toString().padLeft(2, '0')}';
+  }
+
+  /// Keeps the next week of reminders in step with the calendar: today's
+  /// reminder is dropped as soon as today has a moment.
+  void _syncReminder(ReminderSettings reminder, Map<String, DayMoment> moments) {
+    final today = _todayId();
+    final hasToday = moments.containsKey(today);
+    final sig = '${reminder.enabled}|${reminder.minutes}|$today|$hasToday|'
+        '${Localizations.localeOf(context).languageCode}';
+    if (sig == _reminderSignature) return;
+    _reminderSignature = sig;
+    final l10n = context.l10n;
+    DailyReminder.instance.reschedule(
+      settings: reminder,
+      hasMomentToday: hasToday,
+      l10n: l10n,
+    );
+  }
+
+  /// One-time offer right after the first moment is saved, when the user has
+  /// just seen the value. Never shown again, whatever the answer.
+  Future<void> _maybeOfferReminder(
+    ReminderSettings reminder,
+    Map<String, DayMoment> moments,
+  ) async {
+    if (_reminderOfferDone || _reminderOfferBusy) return;
+    if (moments.isEmpty || reminder.enabled) return;
+    _reminderOfferBusy = true;
+    try {
+      if (await isReminderPromptSeen()) {
+        _reminderOfferDone = true;
+        return;
+      }
+      // Wait until the calendar is on top (not under the editor or paywall).
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      _reminderOfferDone = true;
+      await markReminderPromptSeen();
+      if (!mounted) return;
+      final l10n = context.l10n;
+      final time = reminder.time;
+      final yes = await showModalBottomSheet<bool>(
+        context: context,
+        backgroundColor: context.reel.surface,
+        isScrollControlled: true,
+        builder: (ctx) => SafeArea(
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Icon(
+                      Icons.notifications_none,
+                      color: ctx.reel.accent,
+                      size: 32,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.reminderSheetTitle,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(ctx).textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.reminderSheetBody,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: ctx.reel.muted, height: 1.35),
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: Text(
+                        l10n.reminderSheetConfirm(time.format(ctx)),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(
+                        l10n.notNow,
+                        style: TextStyle(color: ctx.reel.muted),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      if (yes == true) {
+        // Permission is asked only now; a "no" just leaves it off.
+        await ref.read(reminderProvider.notifier).enable();
+      }
+    } finally {
+      _reminderOfferBusy = false;
+    }
+  }
+
+  /// "3 days captured this month · 2-day streak". The streak part is left
+  /// out below 2 days so a broken run is never called out.
+  String? _progressText(BuildContext context, Map<String, DayMoment> moments) {
+    if (moments.isEmpty) return null;
+    final l10n = context.l10n;
+    final today = DateUtils.dateOnly(DateTime.now());
+    String id(DateTime d) =>
+        '${d.year.toString().padLeft(4, '0')}-'
+        '${d.month.toString().padLeft(2, '0')}-'
+        '${d.day.toString().padLeft(2, '0')}';
+    final monthPrefix = id(today).substring(0, 8);
+    final monthCount = moments.keys.where((k) => k.startsWith(monthPrefix)).length;
+    if (monthCount == 0) return null;
+    // A run counts up to today, or up to yesterday while today is still open.
+    var cursor = moments.containsKey(id(today))
+        ? today
+        : today.subtract(const Duration(days: 1));
+    var streak = 0;
+    while (moments.containsKey(id(cursor))) {
+      streak++;
+      cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
+    }
+    final parts = [
+      l10n.calendarProgressMonth(monthCount),
+      if (streak >= 2) l10n.calendarProgressStreak(streak),
+    ];
+    return parts.join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -446,6 +589,14 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                 ),
               );
               final moments = momentsAsync.valueOrNull ?? {};
+              final reminder = ref.watch(reminderProvider);
+              if (momentsAsync.hasValue) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!mounted) return;
+                  _syncReminder(reminder, moments);
+                  _maybeOfferReminder(reminder, moments);
+                });
+              }
               final color = Color(channel.colorArgb);
               final inkColor = channelInk(context, color);
               final jobs = ref.watch(ingestProvider);
@@ -524,6 +675,22 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                           style: TextStyle(
                             color: context.reel.muted,
                             height: 1.35,
+                          ),
+                        ),
+                      )
+                    else if (_progressText(context, moments) case final p?)
+                      // Takes the empty-hint slot once there are moments, so
+                      // the calendar does not get a new row.
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 2, 20, 4),
+                        child: Text(
+                          p,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: context.reel.muted,
+                            fontSize: 13,
+                            height: 1.3,
                           ),
                         ),
                       ),
@@ -607,8 +774,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                                         },
                                         itemBuilder: (context, index) {
                                           final month = _months[index];
-                                          return SingleChildScrollView(
-                                            child: Column(
+                                          return Column(
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.stretch,
                                               children: [
@@ -625,21 +791,31 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                                                     ),
                                                   ),
                                                 ),
-                                                MonthGrid(
-                                                  month: month,
-                                                  channelId: channel.id,
-                                                  momentsByDay: moments,
-                                                  channelColor: color,
-                                                  busyDayIds: busyDays,
-                                                  onDayTap: (day) => _openDay(
-                                                    day: day,
-                                                    channelId: channel.id,
-                                                    color: color,
-                                                    moments: moments,
+                                                Expanded(
+                                                  child: LayoutBuilder(
+                                                    builder: (context, box) =>
+                                                        SingleChildScrollView(
+                                                      child: MonthGrid(
+                                                        month: month,
+                                                        channelId: channel.id,
+                                                        momentsByDay: moments,
+                                                        channelColor: color,
+                                                        busyDayIds: busyDays,
+                                                        availableHeight:
+                                                            box.maxHeight,
+                                                        revealToday: true,
+                                                        onDayTap: (day) =>
+                                                            _openDay(
+                                                          day: day,
+                                                          channelId: channel.id,
+                                                          color: color,
+                                                          moments: moments,
+                                                        ),
+                                                      ),
+                                                    ),
                                                   ),
                                                 ),
                                               ],
-                                            ),
                                           );
                                         },
                                       ),

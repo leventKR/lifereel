@@ -1157,7 +1157,7 @@ abstract class AppLocalizations {
   /// No description provided for @monthFilmReadyUpsellBody.
   ///
   /// In en, this message translates to:
-  /// **'Get Plus to remove the watermark and add music.'**
+  /// **'Watch it now. With Plus you can remove the watermark and use your own music.'**
   String get monthFilmReadyUpsellBody;
 
   /// No description provided for @monthFilmTitleReady.
@@ -2115,6 +2115,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pause'**
   String get playerPause;
+
+  /// No description provided for @watchFilm.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch film'**
+  String get watchFilm;
+
+  /// No description provided for @filmEndCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Like your film?'**
+  String get filmEndCardTitle;
+
+  /// No description provided for @filmEndCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the watermark and use your own music with Plus.'**
+  String get filmEndCardBody;
+
+  /// No description provided for @filmEndCardUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove watermark'**
+  String get filmEndCardUpgrade;
+
+  /// No description provided for @filmEndCardReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch again'**
+  String get filmEndCardReplay;
+
+  /// No description provided for @calendarProgressMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day captured this month} other{{count} days captured this month}}'**
+  String calendarProgressMonth(int count);
+
+  /// No description provided for @calendarProgressStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}-day streak'**
+  String calendarProgressStreak(int days);
+
+  /// No description provided for @reminderSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Want a nudge tomorrow?'**
+  String get reminderSheetTitle;
+
+  /// No description provided for @reminderSheetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One quick reminder a day, so your month film doesn\'t miss a day.'**
+  String get reminderSheetBody;
+
+  /// No description provided for @reminderSheetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me at {time}'**
+  String reminderSheetConfirm(String time);
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @settingsReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder'**
+  String get settingsReminder;
+
+  /// No description provided for @settingsReminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day at {time}'**
+  String settingsReminderTime(String time);
+
+  /// No description provided for @settingsReminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped on days you\'ve already added a moment.'**
+  String get settingsReminderHint;
+
+  /// No description provided for @settingsReminderDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for LifeReel. Turn them on in system settings.'**
+  String get settingsReminderDenied;
+
+  /// No description provided for @reminderNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One second from today?'**
+  String get reminderNotificationTitle;
+
+  /// No description provided for @reminderNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {month} film is waiting.'**
+  String reminderNotificationBody(String month);
 }
 
 class _AppLocalizationsDelegate

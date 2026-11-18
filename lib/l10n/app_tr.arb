@@ -34,7 +34,6 @@
   "monthly": "Aylık",
   "bestValue": "En iyi değer",
   "plusLabel": "Plus",
-
   "onboardingSkip": "Atla",
   "onboardingStartToday": "Bugünden başla",
   "onboardingTagline": "Her gün bir saniye.",
@@ -43,7 +42,6 @@
   "onboardingMonthTitle": "Ayın sonunda film hazır.",
   "onboardingMonthBody": "Eksik günler atlanır.\nFilm yine oluşur.",
   "onboardingPlusTeaser": "Yıllık film, fon müziği ve yüksek kaliteli dışa aktarma.",
-
   "settingsAppearance": "Görünüm",
   "settingsLayoutMonth": "Ay",
   "settingsLayoutList": "Liste",
@@ -68,7 +66,6 @@
   "settingsLockFeatures": "Özellikleri kilitle",
   "plusReasonDiscoverBenefits": "Tüm Plus avantajlarını keşfet",
   "seedStarting": "Başlıyor…",
-
   "calendarYearFilmUnavailableTitle": "{year} Yıllık Filmi Hazır Değil",
   "calendarYearFilmUnavailableBody": "Yıllık film oluşturabilmek için bu yıla ait en az 1 ayın filminin önceden oluşturulmuş olması gerekir.",
   "calendarYearFilmUnavailableHint": "Henüz {year} yılına ait hazır bir aylık film bulunmuyor. Önce aylık filmleri oluşturmalısınız.",
@@ -88,7 +85,6 @@
   "dayCellSemanticsTodayEmpty": "{dayLabel}, bugün boş",
   "dayCellSemanticsEmpty": "{dayLabel}, boş gün",
   "channelBarManage": "Kanallar",
-
   "monthJanuary": "Ocak",
   "monthFebruary": "Şubat",
   "monthMarch": "Mart",
@@ -124,7 +120,6 @@
   "dateDayMonthYearFormat": "{day} {monthName} {year}",
   "dateDayMonthFormat": "{day} {monthName}",
   "dateDayShortMonthFormat": "{day} {monthName}",
-
   "channelsManageTitle": "Kanalları Yönet",
   "channelsCreateTitle": "Yeni Kanal Ekle",
   "channelsEditTitle": "Kanalı Düzenle",
@@ -148,7 +143,6 @@
   "channelsNameHint": "Örn. Aile, Seyahat, Spor",
   "channelsColorLabel": "Kanal Rengi",
   "channelsCreatePlusReason": "Yeni kanal için Plus",
-
   "addMomentPickTitle": "Bir saniye seç",
   "addMomentPickBody": "Fotoğraflar 1 saniyeyi paylaşır. Video için 1 saniyelik pencereyi kaydırırsın.",
   "addMomentGalleryVideoTitle": "Galeriden Video",
@@ -170,10 +164,8 @@
   "addMomentReorderPhotos": "Sürükle & Sırala",
   "addMomentPhotoPickError": "Fotoğraf seçilemedi.",
   "addMomentVideoOpenError": "Video açılamadı.",
-
   "momentReplaceTitle": "{when} değiştirilsin mi?",
   "momentDeleteTitle": "{when} silinsin mi?",
-
   "filmStepCheck": "Kontrol",
   "filmStepMusic": "Müzik",
   "filmStepCreate": "Oluştur",
@@ -183,9 +175,8 @@
   "filmRenderQueueError": "Film kuyruğa alınamadı",
   "filmRenderFailedTitle": "Film Oluşturulamadı",
   "filmRenderFailedMessage": "Film oluşturulurken bir sorun oluştu.",
-
   "monthFilmReadyUpsellTitle": "Filmin hazır",
-  "monthFilmReadyUpsellBody": "Filigranı kaldırmak ve müzik eklemek için Plus.",
+  "monthFilmReadyUpsellBody": "Hemen izle. Plus ile filigranı kaldırabilir ve kendi müziğini kullanabilirsin.",
   "monthFilmTitleReady": "{monthName} filmin hazır",
   "monthFilmTitlePlain": "{monthName} filmi",
   "monthFilmNoMoments": "{monthName} için henüz an eklenmedi. Önce bir an ekle.",
@@ -209,7 +200,6 @@
   "monthFilmRenderErrorMessage": "Film oluşturulurken bir sorun oluştu.",
   "monthFilmPrevTooltip": "Önceki ay",
   "monthFilmNextTooltip": "Sonraki ay",
-
   "yearFilmTitle": "{year} Yıllık Filmi",
   "yearFilmPlusReason": "Yıllık film için Plus",
   "yearFilmNoReadyMonthsBody": "{year} yılı için hazır aylık film bulunamadı. Önce aylık filmleri oluşturmalısınız.",
@@ -239,7 +229,6 @@
   "shortFilmPlusReason": "30 sn için Plus",
   "shortFilmEmptyBody": "Dolu gün yok. Önce bir an ekle.",
   "shortFilmBody": "En fazla 30 dolu gün, en fazla 30 saniye. Eksik günler siyah kare olmaz. 30'dan fazlaysa başlangıcı kaydır; varsayılan son 30 gündür.",
-
   "paywallTitlePlus": "Plus",
   "paywallHero": "Günler birikir,\nfilm uzar.",
   "paywallBenefitWatermarkFree": "Filigransız temiz film",
@@ -255,7 +244,6 @@
   "paywallOnboardingCtaNoPrice": "3 gün ücretsiz dene",
   "paywallRegularCtaWithPrice": "Plus · {price}",
   "paywallRegularCtaNoPrice": "Plus'a geç",
-
   "musicTitle": "Müzik",
   "musicPreviewingStop": "Dinleniyor (Durdur)",
   "musicHint": "Parça eklenir, kendi sesin kısılır. Ön dinlemek için oynat simgesine dokunun.",
@@ -273,7 +261,6 @@
   "musicStop": "Durdur",
   "musicListenSelectedSection": "Seçilen Bölümü Dinle",
   "musicChooseDifferentSong": "Farklı Şarkı Seç",
-
   "errorGeneric": "Bir sorun oluştu. Lütfen tekrar deneyin.",
   "errorPermission": "Gerekli depolama veya kamera izni verilmedi.",
   "errorCamera": "Kamera başlatılamadı. Lütfen tekrar deneyin.",
@@ -288,7 +275,6 @@
   "errorPurchaseFailed": "Satın alma tamamlanamadı.",
   "errorRestoreNotFound": "Geri yüklenecek abonelik bulunamadı.",
   "errorRestoreFailed": "Geri yükleme tamamlanamadı.",
-
   "plusPlanYearly": "Yıllık",
   "plusPlanMonthly": "Aylık",
   "plusTrialYearly": "3 gün ücretsiz, sonra yıllık",
@@ -299,7 +285,6 @@
   "plusReasonNewChannel": "Yeni kanal için Plus",
   "plusReasonYearlyFilm": "Yıllık film için Plus",
   "plusReasonShortFilm": "30 sn için Plus",
-
   "developerReady": "Hazır",
   "seedInputsPreparing": "Girdiler hazırlanıyor…",
   "seedNormalizeProgress": "Normalize {current}/{total} · {dayId}",
@@ -348,5 +333,22 @@
   "photoRemoveTooltip": "Fotoğrafı kaldır",
   "onboardingHowBody": "Her gün bir fotoğraf ya da video ekle.\nAy sonunda filmin hazır.",
   "playerPlay": "Oynat",
-  "playerPause": "Duraklat"
+  "playerPause": "Duraklat",
+  "watchFilm": "Filmi izle",
+  "filmEndCardTitle": "Filmini beğendin mi?",
+  "filmEndCardBody": "Plus ile filigranı kaldır, kendi müziğini kullan.",
+  "filmEndCardUpgrade": "Filigranı kaldır",
+  "filmEndCardReplay": "Tekrar izle",
+  "calendarProgressMonth": "{count, plural, other{Bu ay {count} gün kaydedildi}}",
+  "calendarProgressStreak": "{days} günlük seri",
+  "reminderSheetTitle": "Yarın hatırlatayım mı?",
+  "reminderSheetBody": "Ay filmin bir günü kaçırmasın diye günde bir kısa hatırlatma.",
+  "reminderSheetConfirm": "{time} saatinde hatırlat",
+  "notNow": "Şimdi değil",
+  "settingsReminder": "Günlük hatırlatma",
+  "settingsReminderTime": "Her gün {time}",
+  "settingsReminderHint": "O gün an eklediysen hatırlatma gelmez.",
+  "settingsReminderDenied": "LifeReel bildirimleri kapalı. Sistem ayarlarından açabilirsin.",
+  "reminderNotificationTitle": "Bugünden bir saniye?",
+  "reminderNotificationBody": "{month} filmin seni bekliyor."
 }

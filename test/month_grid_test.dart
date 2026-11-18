@@ -6,6 +6,42 @@ import 'package:lifereel/src/ui/month_grid.dart';
 import 'test_l10n.dart';
 
 void main() {
+  testWidgets('month grid shrinks rows to fit availableHeight', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    Future<double> heightFor(double? available) async {
+      await tester.pumpWidget(
+        l10nApp(
+          theme: buildLifeReelTheme(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: MonthGrid(
+                // November 2026 spans 6 rows (starts on a Sunday).
+                month: DateTime(2026, 11),
+                channelId: 1,
+                momentsByDay: const {},
+                channelColor: const Color(0xFFE8D5A3),
+                availableHeight: available,
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester.getSize(find.byType(MonthGrid)).height;
+    }
+
+    final natural = await heightFor(null);
+    final fitted = await heightFor(360);
+    expect(fitted, lessThan(natural));
+    expect(fitted, lessThanOrEqualTo(360.5));
+    // Never shorter than the minimum row height, even with no room.
+    final floor = await heightFor(100);
+    expect(floor, greaterThanOrEqualTo(6 * 48));
+  });
+
   testWidgets('month grid lays out day numbers', (tester) async {
     await tester.pumpWidget(
       l10nApp(

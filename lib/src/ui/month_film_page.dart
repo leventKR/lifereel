@@ -280,12 +280,25 @@ class _MonthFilmPageState extends ConsumerState<MonthFilmPage> {
     );
   }
 
-  void _play() {
+  Future<void> _play() async {
     final path = _playPath;
     if (path == null) return;
-    Navigator.of(context).push(
+    // Free films carry a watermark: offer Plus after the film has played,
+    // never before the user has seen it.
+    final upsell = !ref.read(plusProvider);
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => FilmPlayerPage(path: path, title: _title(context)),
+        builder: (_) => FilmPlayerPage(
+          path: path,
+          title: _title(context),
+          onUpgrade: upsell
+              ? (playerContext) => showPaywall(
+                    playerContext,
+                    ref,
+                    reason: playerContext.l10n.filmEndCardTitle,
+                  )
+              : null,
+        ),
       ),
     );
   }
@@ -313,13 +326,13 @@ class _MonthFilmPageState extends ConsumerState<MonthFilmPage> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(context.l10n.review),
+            child: Text(context.l10n.watchFilm),
           ),
         ],
       ),
     );
     if (go == true && mounted) {
-      await showPaywall(context, ref, reason: context.l10n.monthFilmReadyUpsellTitle);
+      await _play();
     }
   }
 
