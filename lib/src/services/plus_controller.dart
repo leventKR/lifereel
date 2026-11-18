@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifereel/l10n/app_localizations.dart';
 import 'package:lifereel/src/services/app_settings.dart';
 import 'package:lifereel/src/services/paywall_placement.dart';
+import 'package:lifereel/src/services/qa_prices.dart';
 import 'package:lifereel/src/services/revenue_cat_config.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -182,9 +183,12 @@ class PlusController extends StateNotifier<bool> {
   static List<PlusPlan> _placeholderPlans(Locale locale) {
     final l10n = lookupAppLocalizations(locale);
     return [
-      _plan(l10n, 'yearly', '—', _placeholderYearlyTrialDays),
-      _plan(l10n, 'monthly', '—', 0),
-      _plan(l10n, 'lifetime', '—', 0),
+      // QA builds show reference prices; release builds show "—" until the
+      // store answers.
+      _plan(l10n, 'yearly', qaPriceFor('yearly') ?? '—',
+          _placeholderYearlyTrialDays),
+      _plan(l10n, 'monthly', qaPriceFor('monthly') ?? '—', 0),
+      _plan(l10n, 'lifetime', qaPriceFor('lifetime') ?? '—', 0),
     ];
   }
 
