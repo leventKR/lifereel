@@ -45,7 +45,9 @@ void main() {
         ),
       );
 
-      expect(find.text(formatMonth(testMonth, locale)), findsOneWidget);
+      // Month name and year are separate texts (year is muted).
+      expect(find.text(monthsFor(locale)[testMonth.month - 1]), findsOneWidget);
+      expect(find.text('${testMonth.year}'), findsOneWidget);
       expect(find.text('Films'), findsOneWidget);
       for (final weekday in weekdaysFor(locale)) {
         expect(find.text(weekday), findsOneWidget);

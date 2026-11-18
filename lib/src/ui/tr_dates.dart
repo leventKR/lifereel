@@ -97,6 +97,12 @@ String formatDayShort(DateTime date, [Locale locale = const Locale('en')]) {
   return '${date.day} ${months[date.month - 1]}';
 }
 
+/// "18 Nov 2026": fits narrow headers at large font sizes.
+String formatDayShortYear(DateTime date, [Locale locale = const Locale('en')]) {
+  final months = monthsShortFor(locale);
+  return '${date.day} ${months[date.month - 1]} ${date.year}';
+}
+
 /// Locale-aware short month abbreviation via intl (e.g. for seed labels).
 String formatMonthAbbrev(DateTime date, [Locale locale = const Locale('en')]) {
   return DateFormat('MMM', _localeName(locale)).format(date);

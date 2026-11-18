@@ -8,7 +8,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <application
-        android:label="lifereel"
+        android:label="LifeReel"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -509,6 +509,8 @@ struct ThumbnailRequest: Hashable {
   var maxWidth: Int64
   var maxHeight: Int64
   var quality: Int64
+  /// Frame position; null means the first frame.
+  var atMs: Int64? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -518,13 +520,15 @@ struct ThumbnailRequest: Hashable {
     let maxWidth = pigeonVar_list[2] as! Int64
     let maxHeight = pigeonVar_list[3] as! Int64
     let quality = pigeonVar_list[4] as! Int64
+    let atMs: Int64? = nilOrValue(pigeonVar_list[5])
 
     return ThumbnailRequest(
       clipPath: clipPath,
       outputPath: outputPath,
       maxWidth: maxWidth,
       maxHeight: maxHeight,
-      quality: quality
+      quality: quality,
+      atMs: atMs
     )
   }
   func toList() -> [Any?] {
@@ -534,13 +538,14 @@ struct ThumbnailRequest: Hashable {
       maxWidth,
       maxHeight,
       quality,
+      atMs,
     ]
   }
   static func == (lhs: ThumbnailRequest, rhs: ThumbnailRequest) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return deepEqualsRenderApi(lhs.clipPath, rhs.clipPath) && deepEqualsRenderApi(lhs.outputPath, rhs.outputPath) && deepEqualsRenderApi(lhs.maxWidth, rhs.maxWidth) && deepEqualsRenderApi(lhs.maxHeight, rhs.maxHeight) && deepEqualsRenderApi(lhs.quality, rhs.quality)
+    return deepEqualsRenderApi(lhs.clipPath, rhs.clipPath) && deepEqualsRenderApi(lhs.outputPath, rhs.outputPath) && deepEqualsRenderApi(lhs.maxWidth, rhs.maxWidth) && deepEqualsRenderApi(lhs.maxHeight, rhs.maxHeight) && deepEqualsRenderApi(lhs.quality, rhs.quality) && deepEqualsRenderApi(lhs.atMs, rhs.atMs)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -550,6 +555,7 @@ struct ThumbnailRequest: Hashable {
     deepHashRenderApi(value: maxWidth, hasher: &hasher)
     deepHashRenderApi(value: maxHeight, hasher: &hasher)
     deepHashRenderApi(value: quality, hasher: &hasher)
+    deepHashRenderApi(value: atMs, hasher: &hasher)
   }
 }
 

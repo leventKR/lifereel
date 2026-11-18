@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +18,7 @@ class MicroScrubber extends StatefulWidget {
     required this.onStartMs,
     this.includeVideo = true,
     this.windowMs = minWindowMs,
+    this.loadFrames,
   });
 
   final VideoPlayerController controller;
@@ -24,6 +26,10 @@ class MicroScrubber extends StatefulWidget {
   final ValueChanged<int> onStartMs;
   final bool includeVideo;
   final int windowMs;
+
+  /// Loads preview frames (file paths) shown behind the timeline. Without
+  /// it the timeline shows only the time ruler.
+  final Future<List<String>> Function()? loadFrames;
 
   /// Shortest clip; a video must be at least this long.
   static const minWindowMs = ClipDurations.defaultMs;
@@ -36,11 +42,36 @@ class _MicroScrubberState extends State<MicroScrubber> {
   Timer? _seek;
   int _lastTick = -1;
   bool _playingWindow = false;
+  List<String> _frames = const [];
+  int _framesRequest = 0;
 
   @override
   void initState() {
     super.initState();
     widget.controller.addListener(_clampPlayback);
+    _loadFrames();
+  }
+
+  @override
+  void didUpdateWidget(covariant MicroScrubber oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_clampPlayback);
+      widget.controller.addListener(_clampPlayback);
+      _frames = const [];
+      _loadFrames();
+    }
+  }
+
+  Future<void> _loadFrames() async {
+    final load = widget.loadFrames;
+    if (load == null) return;
+    final request = ++_framesRequest;
+    try {
+      final frames = await load();
+      if (!mounted || request != _framesRequest) return;
+      setState(() => _frames = frames);
+    } catch (_) {}
   }
 
   @override
@@ -158,15 +189,39 @@ class _MicroScrubberState extends State<MicroScrubber> {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(7),
-                  child: CustomPaint(
-                    painter: _TimelinePainter(
-                      start: startFrac,
-                      window: windowFrac,
-                      border: context.reel.border,
-                      accent: context.reel.accent,
-                      surface: context.reel.surface,
-                      durationSec: _durationMs / 1000,
-                    ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (_frames.isNotEmpty)
+                        ExcludeSemantics(
+                          child: Row(
+                            children: [
+                              for (final path in _frames)
+                                Expanded(
+                                  child: Image.file(
+                                    File(path),
+                                    fit: BoxFit.cover,
+                                    cacheWidth: 160,
+                                    gaplessPlayback: true,
+                                    errorBuilder: (context, error, stack) =>
+                                        const SizedBox.expand(),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      CustomPaint(
+                        painter: _TimelinePainter(
+                          hasFrames: _frames.isNotEmpty,
+                          start: startFrac,
+                          window: windowFrac,
+                          border: context.reel.border,
+                          accent: context.reel.accent,
+                          surface: context.reel.surface,
+                          durationSec: _durationMs / 1000,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -221,6 +276,7 @@ class _MicroScrubberState extends State<MicroScrubber> {
 
 class _TimelinePainter extends CustomPainter {
   _TimelinePainter({
+    required this.hasFrames,
     required this.start,
     required this.window,
     required this.border,
@@ -229,6 +285,7 @@ class _TimelinePainter extends CustomPainter {
     required this.durationSec,
   });
 
+  final bool hasFrames;
   final double start;
   final double window;
   final Color border;
@@ -238,6 +295,24 @@ class _TimelinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final left = (start * size.width).clamp(0.0, size.width);
+    final w = (window * size.width).clamp(16.0, size.width);
+    final boxRect = Rect.fromLTWH(left, 2, w.clamp(16, size.width - left), size.height - 4);
+    if (hasFrames) {
+      // Dim the frames outside the chosen window so it stands out.
+      final scrim = Paint()..color = Colors.black.withValues(alpha: 0.55);
+      canvas.drawRect(Rect.fromLTRB(0, 0, boxRect.left, size.height), scrim);
+      canvas.drawRect(
+        Rect.fromLTRB(boxRect.right, 0, size.width, size.height),
+        scrim,
+      );
+    } else {
+      _paintTicks(canvas, size);
+    }
+    _paintWindow(canvas, boxRect);
+  }
+
+  void _paintTicks(Canvas canvas, Size size) {
     // 1. Zaman cetveli dikey çizgileri (ticks)
     final tickPaint = Paint()
       ..color = border.withValues(alpha: 0.8)
@@ -263,17 +338,19 @@ class _TimelinePainter extends CustomPainter {
       );
     }
 
+  }
+
+  void _paintWindow(Canvas canvas, Rect boxRect) {
     // 2. Seçili 1 saniyelik pencere
-    final left = (start * size.width).clamp(0.0, size.width);
-    final w = (window * size.width).clamp(16.0, size.width);
-    final boxRect = Rect.fromLTWH(left, 2, w.clamp(16, size.width - left), size.height - 4);
     final box = RRect.fromRectAndRadius(boxRect, const Radius.circular(6));
 
     // Pencere içi hafif saydam dolgu
-    canvas.drawRRect(
-      box,
-      Paint()..color = accent.withValues(alpha: 0.22),
-    );
+    if (!hasFrames) {
+      canvas.drawRRect(
+        box,
+        Paint()..color = accent.withValues(alpha: 0.22),
+      );
+    }
 
     // Pencere dış kenar çerçevesi
     final framePaint = Paint()
@@ -322,6 +399,7 @@ class _TimelinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TimelinePainter oldDelegate) =>
+      oldDelegate.hasFrames != hasFrames ||
       oldDelegate.start != start ||
       oldDelegate.window != window ||
       oldDelegate.border != border ||

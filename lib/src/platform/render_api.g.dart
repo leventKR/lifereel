@@ -486,6 +486,7 @@ class ThumbnailRequest {
     required this.maxWidth,
     required this.maxHeight,
     required this.quality,
+    this.atMs,
   });
 
   String clipPath;
@@ -498,6 +499,9 @@ class ThumbnailRequest {
 
   int quality;
 
+  /// Frame position; null means the first frame.
+  int? atMs;
+
   List<Object?> _toList() {
     return <Object?>[
       clipPath,
@@ -505,6 +509,7 @@ class ThumbnailRequest {
       maxWidth,
       maxHeight,
       quality,
+      atMs,
     ];
   }
 
@@ -519,6 +524,7 @@ class ThumbnailRequest {
       maxWidth: result[2]! as int,
       maxHeight: result[3]! as int,
       quality: result[4]! as int,
+      atMs: result[5] as int?,
     );
   }
 
@@ -531,7 +537,7 @@ class ThumbnailRequest {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(clipPath, other.clipPath) && _deepEquals(outputPath, other.outputPath) && _deepEquals(maxWidth, other.maxWidth) && _deepEquals(maxHeight, other.maxHeight) && _deepEquals(quality, other.quality);
+    return _deepEquals(clipPath, other.clipPath) && _deepEquals(outputPath, other.outputPath) && _deepEquals(maxWidth, other.maxWidth) && _deepEquals(maxHeight, other.maxHeight) && _deepEquals(quality, other.quality) && _deepEquals(atMs, other.atMs);
   }
 
   @override

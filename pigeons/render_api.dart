@@ -127,6 +127,7 @@ class ThumbnailRequest {
     required this.maxWidth,
     required this.maxHeight,
     required this.quality,
+    this.atMs,
   });
 
   String clipPath;
@@ -134,6 +135,9 @@ class ThumbnailRequest {
   int maxWidth;
   int maxHeight;
   int quality;
+
+  /// Frame position; null means the first frame.
+  int? atMs;
 }
 
 class ThumbnailResult {

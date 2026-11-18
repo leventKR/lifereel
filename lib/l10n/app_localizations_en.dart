@@ -1345,4 +1345,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String reminderNotificationBody(String month) {
     return 'Your $month film is waiting.';
   }
+
+  @override
+  String addMomentPhotoSemantics(int index, int count) {
+    return 'Photo $index of $count';
+  }
 }

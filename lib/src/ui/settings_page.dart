@@ -321,9 +321,14 @@ class _Segment extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reel = context.reel;
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
+    // Screen readers announce which option of the pair is active.
+    return Semantics(
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOut,
         alignment: Alignment.center,
@@ -339,6 +344,7 @@ class _Segment extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
+      ),
       ),
     );
   }

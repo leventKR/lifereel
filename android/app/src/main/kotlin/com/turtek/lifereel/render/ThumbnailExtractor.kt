@@ -25,7 +25,7 @@ object ThumbnailExtractor {
       retriever.setDataSource(clip.absolutePath)
       val frame =
         retriever.getFrameAtTime(
-          0,
+          (request.atMs ?: 0L) * 1000L,
           MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
         ) ?: throw IllegalStateException("No frame from ${clip.name}")
 

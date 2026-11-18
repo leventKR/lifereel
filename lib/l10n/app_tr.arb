@@ -350,5 +350,6 @@
   "settingsReminderHint": "O gün an eklediysen hatırlatma gelmez.",
   "settingsReminderDenied": "LifeReel bildirimleri kapalı. Sistem ayarlarından açabilirsin.",
   "reminderNotificationTitle": "Bugünden bir saniye?",
-  "reminderNotificationBody": "{month} filmin seni bekliyor."
+  "reminderNotificationBody": "{month} filmin seni bekliyor.",
+  "addMomentPhotoSemantics": "Fotoğraf {index} / {count}"
 }

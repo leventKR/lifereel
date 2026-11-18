@@ -2217,6 +2217,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your {month} film is waiting.'**
   String reminderNotificationBody(String month);
+
+  /// No description provided for @addMomentPhotoSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {index} of {count}'**
+  String addMomentPhotoSemantics(int index, int count);
 }
 
 class _AppLocalizationsDelegate

@@ -380,8 +380,14 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                                       widget.fromOnboarding
                                           ? l10n.paywallContinueWatermarked
                                           : l10n.paywallContinueFree,
+                                      // Secondary, but still readable
+                                      // (muted alone is ~4.3:1 on light).
                                       style: TextStyle(
-                                        color: context.reel.muted,
+                                        color: Color.lerp(
+                                          context.reel.muted,
+                                          context.reel.text,
+                                          0.5,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -503,7 +509,11 @@ class _PlanTile extends StatelessWidget {
     final accent = context.reel.accent;
     return Padding(
       padding: EdgeInsets.only(bottom: compact ? 8 : 10),
-      child: InkWell(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        inMutuallyExclusiveGroup: true,
+        child: InkWell(
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
@@ -567,6 +577,7 @@ class _PlanTile extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

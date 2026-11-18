@@ -516,7 +516,9 @@ data class ThumbnailRequest (
   val outputPath: String,
   val maxWidth: Long,
   val maxHeight: Long,
-  val quality: Long
+  val quality: Long,
+  /** Frame position; null means the first frame. */
+  val atMs: Long? = null
 )
  {
   companion object {
@@ -526,7 +528,8 @@ data class ThumbnailRequest (
       val maxWidth = pigeonVar_list[2] as Long
       val maxHeight = pigeonVar_list[3] as Long
       val quality = pigeonVar_list[4] as Long
-      return ThumbnailRequest(clipPath, outputPath, maxWidth, maxHeight, quality)
+      val atMs = pigeonVar_list[5] as Long?
+      return ThumbnailRequest(clipPath, outputPath, maxWidth, maxHeight, quality, atMs)
     }
   }
   fun toList(): List<Any?> {
@@ -536,6 +539,7 @@ data class ThumbnailRequest (
       maxWidth,
       maxHeight,
       quality,
+      atMs,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -546,7 +550,7 @@ data class ThumbnailRequest (
       return true
     }
     val other = other as ThumbnailRequest
-    return RenderApiPigeonUtils.deepEquals(this.clipPath, other.clipPath) && RenderApiPigeonUtils.deepEquals(this.outputPath, other.outputPath) && RenderApiPigeonUtils.deepEquals(this.maxWidth, other.maxWidth) && RenderApiPigeonUtils.deepEquals(this.maxHeight, other.maxHeight) && RenderApiPigeonUtils.deepEquals(this.quality, other.quality)
+    return RenderApiPigeonUtils.deepEquals(this.clipPath, other.clipPath) && RenderApiPigeonUtils.deepEquals(this.outputPath, other.outputPath) && RenderApiPigeonUtils.deepEquals(this.maxWidth, other.maxWidth) && RenderApiPigeonUtils.deepEquals(this.maxHeight, other.maxHeight) && RenderApiPigeonUtils.deepEquals(this.quality, other.quality) && RenderApiPigeonUtils.deepEquals(this.atMs, other.atMs)
   }
 
   override fun hashCode(): Int {
@@ -556,6 +560,7 @@ data class ThumbnailRequest (
     result = 31 * result + RenderApiPigeonUtils.deepHash(this.maxWidth)
     result = 31 * result + RenderApiPigeonUtils.deepHash(this.maxHeight)
     result = 31 * result + RenderApiPigeonUtils.deepHash(this.quality)
+    result = 31 * result + RenderApiPigeonUtils.deepHash(this.atMs)
     return result
   }
 }

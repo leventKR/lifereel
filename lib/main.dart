@@ -5,6 +5,7 @@ import 'package:lifereel/l10n/app_localizations.dart';
 import 'package:lifereel/src/providers.dart';
 import 'package:lifereel/src/services/app_settings.dart';
 import 'package:lifereel/src/services/onboarding_prefs.dart';
+import 'package:lifereel/src/services/orientation_policy.dart';
 import 'package:lifereel/src/theme/lifereel_theme.dart';
 import 'package:lifereel/src/ui/calendar_page.dart';
 import 'package:lifereel/src/ui/onboarding_page.dart';
@@ -15,6 +16,7 @@ void main() {
   PaintingBinding.instance.imageCache
     ..maximumSize = 600
     ..maximumSizeBytes = 60 << 20;
+  OrientationPolicy.applyInitial();
   runApp(const ProviderScope(child: LifeReelApp()));
 }
 
@@ -37,10 +39,14 @@ class LifeReelApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       // Pages without an app bar get status bar icons that match the theme.
-      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: lifeReelOverlayStyle(Theme.of(context).brightness),
-        child: child ?? const SizedBox.shrink(),
-      ),
+      builder: (context, child) {
+        // Re-checked when the display changes size (fold/unfold, resize).
+        OrientationPolicy.update(MediaQuery.sizeOf(context));
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: lifeReelOverlayStyle(Theme.of(context).brightness),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: const _LaunchGate(),
     );
   }

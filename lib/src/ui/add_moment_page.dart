@@ -102,6 +102,16 @@ class _AddMomentPageState extends ConsumerState<AddMomentPage> {
     }
   }
 
+  Future<List<String>> _loadTimelineFrames() async {
+    final video = _video;
+    final controller = _videoController;
+    if (video == null || controller == null) return const [];
+    return ref.read(mediaStoreProvider).extractFrames(
+          clipPath: video.path,
+          durationMs: controller.value.duration.inMilliseconds,
+        );
+  }
+
   Future<void> _pickVideo(ImageSource source) async {
     setState(() => _busyPick = true);
     try {
@@ -214,9 +224,16 @@ class _AddMomentPageState extends ConsumerState<AddMomentPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          formatDay(widget.day, Localizations.localeOf(context)),
-          style: Theme.of(context).textTheme.headlineSmall,
+        // Short month and scale-down so the date never gets cut off on
+        // small phones or at large font sizes.
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            formatDayShortYear(widget.day, Localizations.localeOf(context)),
+            maxLines: 1,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
         ),
         actions: [
           if (hasMedia)
@@ -330,6 +347,7 @@ class _AddMomentPageState extends ConsumerState<AddMomentPage> {
             onStartMs: (ms) => setState(() => _startMs = ms),
             includeVideo: false,
             windowMs: _durationMs,
+            loadFrames: _loadTimelineFrames,
           ),
           const SizedBox(height: 10),
           if (shortVideo)
@@ -371,6 +389,10 @@ class _AddMomentPageState extends ConsumerState<AddMomentPage> {
                   File(currentPreview.path),
                   fit: BoxFit.contain,
                   cacheWidth: 1440,
+                  semanticLabel: l10n.addMomentPhotoSemantics(
+                    previewIndex + 1,
+                    _photos.length,
+                  ),
                   errorBuilder: (context, error, stackTrace) => Center(
                     child: Icon(
                       Icons.broken_image_outlined,
@@ -441,8 +463,12 @@ class _AddMomentPageState extends ConsumerState<AddMomentPage> {
             },
             itemBuilder: (context, i) {
               final isSelected = i == previewIndex;
-              return GestureDetector(
+              return Semantics(
                 key: ValueKey(_photos[i].path),
+                button: true,
+                selected: isSelected,
+                label: l10n.addMomentPhotoSemantics(i + 1, _photos.length),
+                child: GestureDetector(
                 onTap: () => setState(() => _selectedPhotoIndex = i),
                 child: Container(
                   margin: const EdgeInsets.only(right: 8),
@@ -499,6 +525,7 @@ class _AddMomentPageState extends ConsumerState<AddMomentPage> {
                       ),
                     ],
                   ),
+                ),
                 ),
               );
             },

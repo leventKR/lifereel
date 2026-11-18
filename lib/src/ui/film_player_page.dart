@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lifereel/src/services/orientation_policy.dart';
 import 'package:lifereel/src/theme/lifereel_theme.dart';
 import 'package:lifereel/src/ui/friendly_error.dart';
 import 'package:lifereel/src/ui/l10n_ext.dart';
@@ -55,6 +56,8 @@ class _FilmPlayerPageState extends State<FilmPlayerPage> {
   void initState() {
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    // Films may be watched sideways even on phones.
+    OrientationPolicy.holdFree();
     _open();
   }
 
@@ -79,6 +82,7 @@ class _FilmPlayerPageState extends State<FilmPlayerPage> {
   @override
   void dispose() {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    OrientationPolicy.releaseFree();
     _controller?.removeListener(_onTick);
     _controller?.dispose();
     super.dispose();

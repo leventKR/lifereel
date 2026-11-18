@@ -1001,5 +1001,16 @@
         "type": "String"
       }
     }
+  },
+  "addMomentPhotoSemantics": "Photo {index} of {count}",
+  "@addMomentPhotoSemantics": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

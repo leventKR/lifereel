@@ -1072,7 +1072,8 @@ enum ThumbnailExtractor {
     let generator = AVAssetImageGenerator(asset: openAsset(request.clipPath))
     generator.appliesPreferredTrackTransform = true
     generator.maximumSize = CGSize(width: Int(request.maxWidth), height: Int(request.maxHeight))
-    let cg = try generator.copyCGImage(at: .zero, actualTime: nil)
+    let at = CMTime(value: request.atMs ?? 0, timescale: 1000)
+    let cg = try generator.copyCGImage(at: at, actualTime: nil)
     let quality = CGFloat(min(max(request.quality, 40), 95)) / 100
     guard let data = UIImage(cgImage: cg).jpegData(compressionQuality: quality) else {
       throw RenderError("JPEG compress failed")
