@@ -44,7 +44,9 @@ const _placeholderYearlyTrialDays = 7;
 const _planOrder = {'yearly': 0, 'monthly': 1, 'lifetime': 2};
 
 class PlusController extends StateNotifier<bool> {
-  PlusController() : super(false) {
+  // QA_PLUS builds start entitled: the provider is lazy, so it is often first
+  // created by the onboarding paywall check and must not read "free" there.
+  PlusController() : super(qaPlusEnabled) {
     Future<void>.microtask(_init);
   }
 

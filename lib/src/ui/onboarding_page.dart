@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifereel/src/providers.dart';
 import 'package:lifereel/src/services/onboarding_prefs.dart';
 import 'package:lifereel/src/services/paywall_placement.dart';
 import 'package:lifereel/src/theme/lifereel_theme.dart';
@@ -7,19 +9,27 @@ import 'package:lifereel/src/ui/film_grain.dart';
 import 'package:lifereel/src/ui/l10n_ext.dart';
 import 'package:lifereel/src/ui/paywall_page.dart';
 
-class OnboardingPage extends StatefulWidget {
+class OnboardingPage extends ConsumerStatefulWidget {
   const OnboardingPage({super.key});
 
   @override
-  State<OnboardingPage> createState() => _OnboardingPageState();
+  ConsumerState<OnboardingPage> createState() => _OnboardingPageState();
 }
 
 /// Brand slide + how-it-works slide. Kept short so the first moment comes fast.
 const _slideCount = 2;
 
-class _OnboardingPageState extends State<OnboardingPage> {
+class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   final _controller = PageController();
   int _page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Start the (lazy) Plus check now so a returning subscriber's
+    // entitlement has loaded by the time onboarding ends.
+    ref.read(plusProvider);
+  }
 
   @override
   void dispose() {
@@ -31,6 +41,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
     await markOnboardingSeen();
     final placement = await resolvePaywallPlacement();
     if (!mounted) return;
+    // Subscribers (a reinstall, a second device, a gifted plan) never get the
+    // onboarding offer: a paywall after paying reads as a double charge.
+    final isPlus = ref.read(plusProvider);
     final nav = Navigator.of(context);
     // The calendar replaces onboarding first, so closing the paywall reveals
     // the calendar instead of flashing onboarding behind it.
@@ -45,7 +58,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
         },
       ),
     );
-    if (showOffer && placement == PaywallPlacement.onboarding) {
+    if (showOffer && !isPlus && placement == PaywallPlacement.onboarding) {
       nav.push<bool>(
         PageRouteBuilder<bool>(
           transitionDuration: const Duration(milliseconds: 320),

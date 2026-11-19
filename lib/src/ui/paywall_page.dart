@@ -96,6 +96,14 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
       begin: const Offset(0, 0.04),
       end: Offset.zero,
     ).animate(fade);
+    // The entitlement can arrive after the paywall opened (store still
+    // loading on a reinstall). A subscriber must never be left on this
+    // screen: close it as soon as Plus turns on. Buy/restore pop themselves.
+    ref.listen<bool>(plusProvider, (was, isPlus) {
+      if (isPlus && !(was ?? false) && !_busy && mounted) {
+        Navigator.of(context).pop(true);
+      }
+    });
     ref.watch(plusProvider);
     final notifier = ref.watch(plusProvider.notifier);
     final plans = notifier.plans;
@@ -110,24 +118,29 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
               ? l10n.paywallRegularCtaWithPrice(ctaPrice)
               : l10n.paywallRegularCtaNoPrice);
     final isLifetime = selected?.id == 'lifetime';
-    final trustLine = [
-      if (isLifetime)
-        l10n.paywallTrustLifetime
-      else if (trialDays > 0)
-        l10n.paywallTrustTrial(trialDays)
-      else
-        l10n.paywallTrustRenews,
-      if (!isLifetime)
-        Platform.isIOS
-            ? l10n.paywallManageAppStore
-            : l10n.paywallManageGooglePlay,
-    ].join(' ');
     // Short phones (e.g. 360x640 dp) and large font scales must show the
     // plans without scrolling: tighten type and spacing, drop the hero line
     // and put the plans before the benefit list. Height is measured in
     // "text lines", so 1.3x-1.6x font on a normal phone counts as short.
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final compact = MediaQuery.sizeOf(context).height / textScale < 720;
+    final trustMain = isLifetime
+        ? l10n.paywallTrustLifetime
+        : trialDays > 0
+        ? l10n.paywallTrustTrial(trialDays)
+        : l10n.paywallTrustRenews;
+    final manageLine = isLifetime
+        ? null
+        : Platform.isIOS
+        ? l10n.paywallManageAppStore
+        : l10n.paywallManageGooglePlay;
+    // On short screens the "manage in Google Play" sentence moves from the
+    // fixed footer into the scroll area: at 1.3x it took two footer lines
+    // and pushed the Lifetime plan under the bottom fade.
+    final trustLine = [
+      trustMain,
+      if (!compact && manageLine != null) manageLine,
+    ].join(' ');
     final planTiles = [
       for (final plan in plans)
         _PlanTile(
@@ -185,6 +198,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                         Expanded(
                           child: _ScrollHint(
                             controller: _scroll,
+                            fadeHeight: compact ? 24 : 40,
                             child: LayoutBuilder(
                             builder: (context, box) => SingleChildScrollView(
                               controller: _scroll,
@@ -217,29 +231,60 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                                       ),
                                       SizedBox(height: compact ? 8 : 16),
                                     ],
-                                    Text(
-                                      l10n.appTitle,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontFamily: 'CormorantGaramond',
-                                        fontSize: compact ? 34 : 44,
-                                        fontWeight: FontWeight.w600,
-                                        color: context.reel.accent,
-                                        height: 1,
+                                    if (compact)
+                                      // One title line on short screens so
+                                      // all three plans fit above the fold.
+                                      Text.rich(
+                                        TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: l10n.appTitle,
+                                              style: TextStyle(
+                                                color: context.reel.accent,
+                                              ),
+                                            ),
+                                            const TextSpan(text: ' '),
+                                            TextSpan(
+                                              text: l10n.paywallTitlePlus,
+                                              style: TextStyle(
+                                                color: context.reel.text,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          fontFamily: 'CormorantGaramond',
+                                          fontSize: 32,
+                                          fontWeight: FontWeight.w600,
+                                          height: 1.1,
+                                        ),
+                                      )
+                                    else ...[
+                                      Text(
+                                        l10n.appTitle,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontFamily: 'CormorantGaramond',
+                                          fontSize: 44,
+                                          fontWeight: FontWeight.w600,
+                                          color: context.reel.accent,
+                                          height: 1,
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      l10n.paywallTitlePlus,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontFamily: 'CormorantGaramond',
-                                        fontSize: compact ? 28 : 36,
-                                        fontWeight: FontWeight.w600,
-                                        color: context.reel.text,
-                                        height: 1.1,
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        l10n.paywallTitlePlus,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontFamily: 'CormorantGaramond',
+                                          fontSize: 36,
+                                          fontWeight: FontWeight.w600,
+                                          color: context.reel.text,
+                                          height: 1.1,
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                     if (!compact) ...[
                                       const SizedBox(height: 18),
                                       Text(
@@ -287,6 +332,18 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                                         height: 1.35,
                                       ),
                                     ),
+                                    if (compact && manageLine != null) ...[
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        manageLine,
+                                        style: TextStyle(
+                                          fontFamily: 'Figtree',
+                                          fontSize: 12,
+                                          color: context.reel.muted,
+                                          height: 1.35,
+                                        ),
+                                      ),
+                                    ],
                                     if (_message != null) ...[
                                       const SizedBox(height: 16),
                                       Text(
@@ -413,10 +470,15 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
 /// Fades the bottom edge and shows a chevron while there is more content
 /// below, so cut-off lines read as "scroll for more" instead of a bug.
 class _ScrollHint extends StatefulWidget {
-  const _ScrollHint({required this.controller, required this.child});
+  const _ScrollHint({
+    required this.controller,
+    required this.child,
+    this.fadeHeight = 40,
+  });
 
   final ScrollController controller;
   final Widget child;
+  final double fadeHeight;
 
   @override
   State<_ScrollHint> createState() => _ScrollHintState();
@@ -464,7 +526,7 @@ class _ScrollHintState extends State<_ScrollHint> {
                 opacity: _more ? 1 : 0,
                 duration: const Duration(milliseconds: 160),
                 child: Container(
-                  height: 40,
+                  height: widget.fadeHeight,
                   alignment: Alignment.bottomCenter,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(

@@ -206,7 +206,9 @@ class _MusicPickerState extends State<MusicPicker> {
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: 44,
+          // 48 dp: the preview segment inside each pill is a full-height
+          // touch target, not just the small icon.
+          height: 48,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: musicBeds.length + 1,
@@ -288,12 +290,16 @@ class _MusicPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = context.reel.accent;
     final onActive = context.reel.onAccent;
+    final hasPreview = canPreview && onTogglePreview != null;
 
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        // No vertical padding: the pill fills the 48 dp row so the preview
+        // segment on the right is a full-height target (a shaky thumb on
+        // the tiny icon used to select the song instead of previewing it).
+        padding: EdgeInsets.only(left: 12, right: hasPreview ? 0 : 12),
         decoration: BoxDecoration(
           color: selected ? color : color.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(22),
@@ -332,40 +338,46 @@ class _MusicPill extends StatelessWidget {
                 ),
               ),
             ],
-            if (canPreview && onTogglePreview != null) ...[
-              const SizedBox(width: 6),
+            if (hasPreview)
               Semantics(
                 button: true,
                 label: isPlaying ? stopLabel : previewLabel,
                 excludeSemantics: true,
                 child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: onTogglePreview,
-                  child: Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: selected
-                          ? onActive.withValues(alpha: 0.15)
-                          : color.withValues(alpha: 0.2),
+                  child: SizedBox(
+                    width: 44,
+                    child: Center(
+                      child: Container(
+                        width: 26,
+                        height: 26,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: selected
+                              ? onActive.withValues(alpha: 0.15)
+                              : color.withValues(alpha: 0.2),
+                        ),
+                        child: isBusy
+                            ? SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 1.5,
+                                  color: selected ? onActive : color,
+                                ),
+                              )
+                            : Icon(
+                                isPlaying ? Icons.stop : Icons.play_arrow,
+                                size: 18,
+                                color: selected ? onActive : color,
+                              ),
+                      ),
                     ),
-                    child: isBusy
-                        ? SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 1.5,
-                              color: selected ? onActive : color,
-                            ),
-                          )
-                        : Icon(
-                            isPlaying ? Icons.stop : Icons.play_arrow,
-                            size: 14,
-                            color: selected ? onActive : color,
-                          ),
                   ),
                 ),
               ),
-            ],
           ],
         ),
       ),
