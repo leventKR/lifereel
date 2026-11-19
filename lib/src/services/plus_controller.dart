@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifereel/l10n/app_localizations.dart';
 import 'package:lifereel/src/services/app_settings.dart';
 import 'package:lifereel/src/services/paywall_placement.dart';
+import 'package:lifereel/src/services/qa_plus.dart';
 import 'package:lifereel/src/services/qa_prices.dart';
 import 'package:lifereel/src/services/revenue_cat_config.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
@@ -76,9 +77,7 @@ class PlusController extends StateNotifier<bool> {
         return;
       }
       await Purchases.setLogLevel(kDebugMode ? LogLevel.debug : LogLevel.info);
-      await Purchases.configure(
-        PurchasesConfiguration(revenueCatApiKey),
-      );
+      await Purchases.configure(PurchasesConfiguration(revenueCatApiKey));
       Purchases.addCustomerInfoUpdateListener(_onCustomerInfo);
       final info = await Purchases.getCustomerInfo();
       await _applyInfo(info);
@@ -165,12 +164,12 @@ class PlusController extends StateNotifier<bool> {
   /// the default offer; App Store: a zero-priced introductory offer).
   static int _trialDaysOf(StoreProduct product) {
     int toDays(PeriodUnit unit, int value) => switch (unit) {
-          PeriodUnit.day => value,
-          PeriodUnit.week => value * 7,
-          PeriodUnit.month => value * 30,
-          PeriodUnit.year => value * 365,
-          PeriodUnit.unknown => 0,
-        };
+      PeriodUnit.day => value,
+      PeriodUnit.week => value * 7,
+      PeriodUnit.month => value * 30,
+      PeriodUnit.year => value * 365,
+      PeriodUnit.unknown => 0,
+    };
     final free = product.defaultOption?.freePhase?.billingPeriod;
     if (free != null) return toDays(free.unit, free.value);
     final intro = product.introductoryPrice;
@@ -185,8 +184,12 @@ class PlusController extends StateNotifier<bool> {
     return [
       // QA builds show reference prices; release builds show "—" until the
       // store answers.
-      _plan(l10n, 'yearly', qaPriceFor('yearly') ?? '—',
-          _placeholderYearlyTrialDays),
+      _plan(
+        l10n,
+        'yearly',
+        qaPriceFor('yearly') ?? '—',
+        _placeholderYearlyTrialDays,
+      ),
       _plan(l10n, 'monthly', qaPriceFor('monthly') ?? '—', 0),
       _plan(l10n, 'lifetime', qaPriceFor('lifetime') ?? '—', 0),
     ];
@@ -329,7 +332,7 @@ class PlusController extends StateNotifier<bool> {
   }
 
   void _publish() {
-    state = _entitled || (kDebugMode && !_debugLocked);
+    state = _entitled || qaPlusEnabled || (kDebugMode && !_debugLocked);
   }
 
   @override

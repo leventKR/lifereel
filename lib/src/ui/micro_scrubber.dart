@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lifereel/src/services/clip_durations.dart';
@@ -10,6 +11,10 @@ import 'package:lifereel/src/ui/upright_video.dart';
 import 'package:video_player/video_player.dart';
 
 /// Clip window ([windowMs], default 1 s) dragged across a video. Haptic tick every 100 ms.
+///
+/// Touching the window never moves it; dragging moves it exactly with the
+/// finger from the point it was grabbed. A tap outside the window centres it
+/// on the tap.
 class MicroScrubber extends StatefulWidget {
   const MicroScrubber({
     super.key,
@@ -44,6 +49,12 @@ class _MicroScrubberState extends State<MicroScrubber> {
   bool _playingWindow = false;
   List<String> _frames = const [];
   int _framesRequest = 0;
+
+  /// Where in the window (ms from its start) the finger grabbed it.
+  int? _grabOffsetMs;
+
+  /// Extra px on each side of the window that still count as grabbing it.
+  static const _grabSlopPx = 12.0;
 
   @override
   void initState() {
@@ -114,15 +125,43 @@ class _MicroScrubberState extends State<MicroScrubber> {
     _seekTo(clamped);
   }
 
-  String _label(int ms) {
-    final s = ms / 1000;
-    return s.toStringAsFixed(1);
+  int _msAt(double dx, double width) => (dx / width * _durationMs).round();
+
+  bool _insideWindow(double dx, double width) {
+    // Same geometry as _TimelinePainter (window is at least 16 px wide).
+    final left = widget.startMs / _durationMs * width;
+    final w = (widget.windowMs / _durationMs * width).clamp(16.0, width);
+    return dx >= left - _grabSlopPx && dx <= left + w + _grabSlopPx;
+  }
+
+  void _dragStart(DragStartDetails d, double width) {
+    final dx = d.localPosition.dx;
+    if (_insideWindow(dx, width)) {
+      _grabOffsetMs = _msAt(dx, width) - widget.startMs;
+    } else {
+      // Grabbed outside the window: centre it under the finger, then follow.
+      _grabOffsetMs = widget.windowMs ~/ 2;
+      _apply(_msAt(dx, width) - _grabOffsetMs!);
+    }
+  }
+
+  void _dragUpdate(DragUpdateDetails d, double width) {
+    // Absolute position minus the grab point: no drift from summed deltas.
+    final grab = _grabOffsetMs ?? widget.windowMs ~/ 2;
+    _apply(_msAt(d.localPosition.dx, width) - grab);
+  }
+
+  void _tapUp(TapUpDetails d, double width) {
+    final dx = d.localPosition.dx;
+    if (_insideWindow(dx, width)) return;
+    _apply(_msAt(dx, width) - widget.windowMs ~/ 2);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final ready = widget.controller.value.isInitialized && _durationMs >= widget.windowMs;
+    final ready =
+        widget.controller.value.isInitialized && _durationMs >= widget.windowMs;
     final totalSec = (_durationMs / 1000).toStringAsFixed(1);
 
     return Column(
@@ -133,53 +172,44 @@ class _MicroScrubberState extends State<MicroScrubber> {
           UprightVideo(controller: widget.controller),
           const SizedBox(height: 14),
         ],
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              ready
-                  ? l10n.musicSelectedSection(
-                      '${_label(widget.startMs)}s',
-                      '${_label(widget.startMs + widget.windowMs)}s',
-                      ClipDurations.label(widget.windowMs),
-                    )
-                  : l10n.addMomentVideoTooShort,
-              style: TextStyle(
-                color: context.reel.accent,
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-              ),
+        // The window on the timeline already shows the selection; only the
+        // total length is spelled out (or why the video can't be used).
+        if (ready)
+          Text(
+            l10n.musicTotalDuration('${totalSec}s'),
+            textAlign: TextAlign.end,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: context.reel.muted, fontSize: 12),
+          )
+        else
+          Text(
+            l10n.addMomentVideoTooShort,
+            style: TextStyle(
+              color: context.reel.accent,
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
             ),
-            if (ready)
-              Text(
-                l10n.musicTotalDuration('${totalSec}s'),
-                style: TextStyle(color: context.reel.muted, fontSize: 12),
-              ),
-          ],
-        ),
+          ),
         const SizedBox(height: 8),
         LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             final windowFrac = ready ? widget.windowMs / _durationMs : 1.0;
-            final startFrac = ready && _spanMs > 0 ? widget.startMs / _durationMs : 0.0;
+            final startFrac = ready && _spanMs > 0
+                ? widget.startMs / _durationMs
+                : 0.0;
             return GestureDetector(
               behavior: HitTestBehavior.opaque,
+              // Report the drag from the touch-down point, not after the slop.
+              dragStartBehavior: DragStartBehavior.down,
+              onHorizontalDragStart: ready ? (d) => _dragStart(d, width) : null,
               onHorizontalDragUpdate: ready
-                  ? (d) {
-                      if (_durationMs <= 0) return;
-                      final deltaMs = (d.delta.dx / width) * _durationMs;
-                      _apply(widget.startMs + deltaMs.round());
-                    }
+                  ? (d) => _dragUpdate(d, width)
                   : null,
-              onTapDown: ready
-                  ? (d) {
-                      if (_durationMs <= 0) return;
-                      final ms =
-                          (d.localPosition.dx / width * _durationMs).round();
-                      _apply(ms);
-                    }
-                  : null,
+              onHorizontalDragEnd: ready ? (_) => _grabOffsetMs = null : null,
+              onHorizontalDragCancel: ready ? () => _grabOffsetMs = null : null,
+              onTapUp: ready ? (d) => _tapUp(d, width) : null,
               child: Container(
                 height: 54,
                 decoration: BoxDecoration(
@@ -297,7 +327,12 @@ class _TimelinePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final left = (start * size.width).clamp(0.0, size.width);
     final w = (window * size.width).clamp(16.0, size.width);
-    final boxRect = Rect.fromLTWH(left, 2, w.clamp(16, size.width - left), size.height - 4);
+    final boxRect = Rect.fromLTWH(
+      left,
+      2,
+      w.clamp(16, size.width - left),
+      size.height - 4,
+    );
     if (hasFrames) {
       // Dim the frames outside the chosen window so it stands out.
       final scrim = Paint()..color = Colors.black.withValues(alpha: 0.55);
@@ -337,7 +372,6 @@ class _TimelinePainter extends CustomPainter {
         isMajor ? tickPaint : subTickPaint,
       );
     }
-
   }
 
   void _paintWindow(Canvas canvas, Rect boxRect) {
@@ -346,10 +380,7 @@ class _TimelinePainter extends CustomPainter {
 
     // Pencere içi hafif saydam dolgu
     if (!hasFrames) {
-      canvas.drawRRect(
-        box,
-        Paint()..color = accent.withValues(alpha: 0.22),
-      );
+      canvas.drawRRect(box, Paint()..color = accent.withValues(alpha: 0.22));
     }
 
     // Pencere dış kenar çerçevesi
@@ -372,7 +403,12 @@ class _TimelinePainter extends CustomPainter {
 
     // Sağ tutamaç
     final rightHandle = RRect.fromRectAndRadius(
-      Rect.fromLTWH(boxRect.right - handleW, boxRect.top, handleW, boxRect.height),
+      Rect.fromLTWH(
+        boxRect.right - handleW,
+        boxRect.top,
+        handleW,
+        boxRect.height,
+      ),
       const Radius.circular(4),
     );
     canvas.drawRRect(rightHandle, handlePaint);
