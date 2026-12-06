@@ -130,6 +130,8 @@ Kullanım Koşulları: https://lifereel.turtek.com.tr/tr/terms.html
 
 Ekran görüntüsü sırası ve başlıkları: `app-store-listing.md` → Bölüm 5.
 
+**Hazır dosyalar:** öne çıkan görsel `store/feature-graphic.png` (`python tool/store_screenshots/feature_graphic.py <ham klasör> store/feature-graphic.png`), telefon ekran görüntüleri `store/screenshots/play/` (1080×1920, `compose.py ... play`).
+
 ## 5. Tanıtım videosu (YouTube)
 - Herkese açık veya liste dışı, **reklamsız** ve yaş kısıtlamasız YouTube videosu.
 - Yatay da dikey de olur; dikey video Play'de küçük görünür. **Yatay 16:9 bir versiyon** daha iyi sonuç verir.

@@ -30,8 +30,8 @@ ffmpeg -i promo-video/out/lifereel-appstore-preview-30fps.mp4 -t 29.5 -vf "crop=
 Apple aramada **başlık + alt başlık + anahtar kelimeleri** birlikte indeksler. Aynı kelimeyi iki alanda tekrar etmek boşa yer harcar.
 
 ### İngilizce (birincil)
-- **App Name (30):** `LifeReel: 1 Second a Day` → 24 karakter
-- **Subtitle (30):** `Daily Video Diary & Memories` → 28 karakter
+- **App Name (30):** `LifeReel: Daily Video Diary` → 27 karakter (App Store Connect'te kayıtlı; "LifeReel" tek başına başkasında)
+- **Subtitle (30):** `1 Second a Day, Film a Month` → 28 karakter
 
 Neden: "1 second a day", "video diary", "daily video" ve "memories" bu kategorinin en çok aranan ifadeleri. Rakamlı "1" kullanmak "1 second" aramasını doğrudan yakalar. "1 Second Everyday" bir rakibin marka adı, o yüzden **"Everyday" kelimesini kullanmıyoruz**. "1 Second a Day" ise genel, tanımlayıcı bir ifade.
 
@@ -49,9 +49,9 @@ Alternatif alt başlıklar:
 
 Kurallar: başlıkta ve alt başlıkta geçen kelimeleri tekrar etme, tekil yaz, rakip marka adı kullanma.
 
-**EN (95):**
+**EN (99):**
 ```
-journal,vlog,montage,clip,recap,highlight,baby,kids,family,pet,photo,calendar,yearly,film,movie
+journal,vlog,montage,clip,recap,highlight,baby,kids,family,pet,photo,calendar,yearly,movie,memories
 ```
 
 **TR (99):**
@@ -187,6 +187,9 @@ Bugün başla. Bir yıl sonra bütün yılın bir filmde olsun.
 
 ## 5. Ekran görüntüleri
 
+> **Hazır set (EN, 4 adet, 1320×2868):** `store/screenshots/ios/` — oynatıcı, takvim, MicroScrubber, "film hazır" + müzik kartı.
+> Yeniden üretmek için: `flutter test tool/store_screenshots/store_screenshots_test.dart --dart-define=SHOT_IMAGES=<jpg klasörü> --dart-define=SHOT_OUT=<ham klasör>`, ardından `python tool/store_screenshots/compose.py <ham klasör> store/screenshots/ios ios`.
+
 ### Teknik
 - **iPhone 6,9" (zorunlu):** 1320×2868 veya 1290×2796, PNG/JPG, dikey. Apple bu boyutu küçük ekranlar için otomatik ölçekler.
 - **iPad 13" (iPad açıksa zorunlu):** 2064×2752 veya 2048×2732.
@@ -217,6 +220,8 @@ Bugün başla. Bir yıl sonra bütün yılın bir filmde olsun.
 ---
 
 ## 6. App Preview videosu
+
+> **Hazır dosya:** `promo-video/out/lifereel-appstore-preview-886x1920.mp4` (29,5 sn, 886×1920, 30 fps). `LifeReelAppStorePreview` kompozisyonundan üretilir: kapanıştaki deneme/fiyat satırı ve App Store/Google Play rozetleri gizlidir. Rozetli `LifeReelPromo` yalnızca sosyal medya reklamı içindir.
 
 ### Teknik
 - **15–30 sn** (hedef 27–29 sn), **886×1920**, 30 fps, H.264, AAC stereo, en fazla 500 MB.

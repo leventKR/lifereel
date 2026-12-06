@@ -1,4 +1,4 @@
-"""LifeReel app icon: 3x3 calendar grid, empty centre holding a cream play triangle.
+"""LifeReel app icon: 3x3 calendar grid with a big play triangle cutting through it.
 
 Renders every master file into assets/icon/ (re-run after any tweak):
 
@@ -19,49 +19,64 @@ OUT = ROOT / "assets" / "icon"
 SS = 4  # supersampling factor for smooth edges
 
 BACKGROUND = (18, 19, 22)  # #121316
-TRIANGLE = (239, 223, 184)  # #EFDFB8, lighter than every cell
+TRIANGLE_STOPS = [  # play glyph: one step lighter than the cells so it reads at 29 px
+    (0.00, (226, 196, 128)),
+    (1.00, (250, 230, 182)),
+]
 # Diagonal gradient, top-left -> bottom-right: "the month fills up".
-# The last stop is slightly less saturated than the source art (it read orange).
 STOPS = [
-    (0.00, (92, 61, 22)),  # #5C3D16 dark bronze
-    (0.50, (190, 154, 88)),  # #BE9A58
-    (1.00, (242, 204, 118)),  # #F2CC76 light gold
+    (0.00, (120, 84, 38)),  # #785426 bronze
+    (0.50, (196, 160, 96)),  # #C4A060
+    (1.00, (238, 204, 128)),  # #EECC80 light gold
 ]
 
-GAP_RATIO = 0.18  # gap / cell (from the source art)
-CELL_RADIUS = 0.18  # corner radius / cell
-TRI_HEIGHT = 0.96  # triangle height / cell (source ~0.87, +10%)
-TRI_ASPECT = 0.88  # width / height of an equilateral-ish play glyph
-TRI_ROUND = 0.05  # triangle corner radius / cell
-TRI_OPTICAL_SHIFT = 0.08  # move right by 8% of its width so it *looks* centred
+GAP_RATIO = 0.16  # gap / cell
+CELL_RADIUS = 0.20  # corner radius / cell
+TRI_HEIGHT = 0.56  # triangle height / grid size: big, it cuts into neighbours
+TRI_ASPECT = 0.90  # width / height
+TRI_ROUND = 0.06  # triangle corner radius / cell
+MOAT = 1.0  # dark outline around the triangle, in gaps
+BEVEL = 0.10  # strength of the soft top-left highlight / bottom-right shade
 
 
-def gradient(size: int, extent: float) -> Image.Image:
-    """Diagonal gradient spanning the grid (not the canvas), so the first cell
-    gets the darkest bronze and the last one the lightest gold."""
+def gradient(size: int, extent: float, stops) -> np.ndarray:
+    """Diagonal gradient spanning the grid (not the canvas)."""
     yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
     grid = size * extent
     x0 = (size - grid) / 2
     t = (((xx - x0) + (yy - x0)) / (2 * grid)).clip(0, 1)
     img = np.zeros((size, size, 3), np.float32)
-    for (t0, c0), (t1, c1) in zip(STOPS, STOPS[1:]):
+    for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
         m = (t >= t0) & (t <= t1)
         k = ((t - t0) / (t1 - t0))[m][:, None]
         img[m] = np.array(c0) * (1 - k) + np.array(c1) * k
-    return Image.fromarray(img.clip(0, 255).astype(np.uint8), "RGB")
+    return img
 
 
-def rounded_triangle_mask(size: int, pts, r: float) -> Image.Image:
-    """Triangle mask with softly rounded corners: blur a sharp triangle, then
-    threshold. Straight edges stay put; only the corners round off."""
+def rounded_polygon_mask(size: int, pts, r: float) -> Image.Image:
+    """Polygon with softly rounded corners: blur a sharp one, then threshold."""
     sharp = Image.new("L", (size, size), 0)
     ImageDraw.Draw(sharp).polygon(pts, fill=255)
     soft = sharp.filter(ImageFilter.GaussianBlur(r))
     return soft.point(lambda v: 255 if v >= 128 else 0)
 
 
+def grow_triangle(pts, d: float):
+    """Offset a triangle outward by d: scale it about its incentre."""
+    (ax, ay), (bx, by), (cx, cy) = pts
+    a = np.hypot(bx - cx, by - cy)
+    b = np.hypot(ax - cx, ay - cy)
+    c = np.hypot(ax - bx, ay - by)
+    per = a + b + c
+    ix, iy = (a * ax + b * bx + c * cx) / per, (a * ay + b * by + c * cy) / per
+    s = per / 2
+    r = np.sqrt(s * (s - a) * (s - b) * (s - c)) / s
+    k = (r + d) / r
+    return [(ix + (x - ix) * k, iy + (y - iy) * k) for x, y in pts]
+
+
 def glyph_masks(size: int, extent: float):
-    """Masks for the 8 cells and the triangle; the grid spans `extent` of the canvas."""
+    """Masks for the cells (with the triangle's moat cut out) and the triangle."""
     grid = size * extent
     cell = grid / (3 + 2 * GAP_RATIO)
     gap = cell * GAP_RATIO
@@ -71,31 +86,44 @@ def glyph_masks(size: int, extent: float):
     for row in range(3):
         for col in range(3):
             if row == 1 and col == 1:
-                continue
+                continue  # hidden under the triangle
             left = x0 + col * (cell + gap)
             top = x0 + row * (cell + gap)
             dc.rounded_rectangle(
                 [left, top, left + cell, top + cell], radius=cell * CELL_RADIUS, fill=255
             )
-    h = cell * TRI_HEIGHT
+    h = grid * TRI_HEIGHT
     w = h * TRI_ASPECT
-    cx = size / 2 + w * TRI_OPTICAL_SHIFT
+    left = x0 + cell + gap  # flat side lines up with the middle column
     cy = size / 2
-    pts = [(cx - w / 2, cy - h / 2), (cx - w / 2, cy + h / 2), (cx + w / 2, cy)]
-    tri = rounded_triangle_mask(size, pts, cell * TRI_ROUND)
+    pts = [(left, cy - h / 2), (left, cy + h / 2), (left + w, cy)]
+    tri = rounded_polygon_mask(size, pts, cell * TRI_ROUND)
+    moat = rounded_polygon_mask(size, grow_triangle(pts, gap * MOAT), cell * TRI_ROUND * 2)
+    cells = Image.fromarray(np.where(np.array(moat) > 0, 0, np.array(cells)).astype(np.uint8))
     return cells, tri
+
+
+def bevel(rgb: np.ndarray, mask: Image.Image, cell_px: float) -> np.ndarray:
+    """Soft emboss: lighten edges facing the top-left, darken bottom-right."""
+    r = max(1.0, cell_px * 0.06)
+    b = np.array(mask.filter(ImageFilter.GaussianBlur(r)), np.float32) / 255
+    o = max(1, int(r))
+    light = b - np.roll(b, (o, o), axis=(0, 1))  # >0 where the edge faces top-left
+    return rgb * (1 + BEVEL * 4 * light[..., None])
 
 
 def render(size: int, extent: float, background) -> Image.Image:
     big = size * SS
     cells, tri = glyph_masks(big, extent)
-    grad = gradient(big, extent)
+    cell_px = big * extent / (3 + 2 * GAP_RATIO)
     if background is None:
         base = Image.new("RGBA", (big, big), (0, 0, 0, 0))
     else:
         base = Image.new("RGBA", (big, big), background + (255,))
-    base.paste(grad, (0, 0), cells)
-    base.paste(Image.new("RGB", (big, big), TRIANGLE), (0, 0), tri)
+    for mask, stops in ((cells, STOPS), (tri, TRIANGLE_STOPS)):
+        rgb = bevel(gradient(big, extent, stops), mask, cell_px)
+        layer = Image.fromarray(rgb.clip(0, 255).astype(np.uint8), "RGB")
+        base.paste(layer, (0, 0), mask)
     return base.resize((size, size), Image.LANCZOS)
 
 
