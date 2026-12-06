@@ -1,0 +1,12 @@
+# Launch screen: app background colour + logo, matching the dark theme.
+# Regenerate: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#121316"
+  image: assets/icon/splash_logo.png
+  android_12:
+    color: "#121316"
+    image: assets/icon/android_foreground.png
+    icon_background_color: "#121316"
+  android: true
+  ios: true
+  web: false

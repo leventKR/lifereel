@@ -1,0 +1,14 @@
+# App icon sets for iOS and Android. Masters come from tool/icon/make_icons.py.
+# Regenerate: python tool/icon/make_icons.py && dart run flutter_launcher_icons
+flutter_launcher_icons:
+  ios: true
+  image_path_ios: "assets/icon/app_icon_1024.png"
+  remove_alpha_ios: true
+  android: "ic_launcher"
+  image_path_android: "assets/icon/app_icon_1024.png"
+  min_sdk_android: 29
+  adaptive_icon_background: "#121316"
+  adaptive_icon_foreground: "assets/icon/android_foreground.png"
+  adaptive_icon_monochrome: "assets/icon/android_monochrome.png"
+  # The foreground master already keeps its art inside the 66dp safe zone.
+  adaptive_icon_foreground_inset: 0
