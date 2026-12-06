@@ -6,9 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifereel/src/data/app_database.dart';
 import 'package:lifereel/src/platform/render_api.g.dart';
 import 'package:lifereel/src/providers.dart';
+import 'package:lifereel/src/services/analytics.dart';
 import 'package:lifereel/src/services/clip_durations.dart';
 import 'package:lifereel/src/services/film_paths.dart';
 import 'package:lifereel/src/services/onboarding_prefs.dart';
+import 'package:lifereel/src/services/review_prompt.dart';
 import 'package:lifereel/src/theme/lifereel_theme.dart';
 import 'package:lifereel/src/ui/add_moment_page.dart';
 import 'package:lifereel/src/ui/film_cover.dart';
@@ -231,7 +233,14 @@ class _MonthFilmPageState extends ConsumerState<MonthFilmPage> {
         _dryPath = output;
       });
       _startPoll();
-    } catch (_) {
+      Analytics.log('film_render_start', {
+        'kind': 'month',
+        'clips': _moments.length,
+        'music': _musicChoice,
+        'watermark': watermark ? 1 : 0,
+      });
+    } catch (e, stack) {
+      Analytics.recordError(e, stack, reason: 'month_render_enqueue');
       if (!mounted) return;
       setState(() => _error = context.l10n.filmRenderQueueError);
     }
@@ -271,6 +280,7 @@ class _MonthFilmPageState extends ConsumerState<MonthFilmPage> {
   Future<void> _share() async {
     final path = _playPath;
     if (path == null || !File(path).existsSync()) return;
+    Analytics.log('film_share', {'kind': 'month'});
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(path)],
@@ -286,6 +296,8 @@ class _MonthFilmPageState extends ConsumerState<MonthFilmPage> {
     // Free films carry a watermark: offer Plus after the film has played,
     // never before the user has seen it.
     final upsell = !ref.read(plusProvider);
+    var watched = false;
+    Analytics.log('film_play', {'kind': 'month', 'plus': upsell ? 0 : 1});
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => FilmPlayerPage(
@@ -298,9 +310,14 @@ class _MonthFilmPageState extends ConsumerState<MonthFilmPage> {
                     reason: playerContext.l10n.filmEndCardTitle,
                   )
               : null,
+          onWatched: () => watched = true,
         ),
       ),
     );
+    if (watched && mounted) {
+      Analytics.log('film_watched', {'kind': 'month'});
+      await maybeAskForReview();
+    }
   }
 
   Future<void> _maybeSoftTeaser() async {

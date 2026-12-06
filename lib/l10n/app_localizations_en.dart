@@ -921,7 +921,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get paywallOnboardingCtaNoPrice => 'Try 3 days free';
+  String get paywallOnboardingCtaNoPrice => 'Try 7 days free';
 
   @override
   String paywallRegularCtaWithPrice(String price) {
@@ -1043,19 +1043,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plusPlanMonthly => 'Monthly';
 
   @override
-  String get plusTrialYearly => '3 days free, then yearly';
+  String get plusTrialYearly => '7 days free, then yearly';
 
   @override
-  String get plusTrialMonthly => '3 days free, then monthly';
+  String get plusTrialMonthly => '7 days free, then monthly';
 
   @override
   String plusTrialYearlyWithPrice(String price) {
-    return '3 days free, then $price/year';
+    return '7 days free, then $price/year';
   }
 
   @override
   String plusTrialMonthlyWithPrice(String price) {
-    return '3 days free, then $price/month';
+    return '7 days free, then $price/month';
   }
 
   @override
@@ -1350,4 +1350,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String addMomentPhotoSemantics(int index, int count) {
     return 'Photo $index of $count';
   }
+
+  @override
+  String get legalTermsOfUse => 'Terms of Use';
+
+  @override
+  String get legalPrivacyPolicy => 'Privacy Policy';
+
+  @override
+  String get settingsSupport => 'Help & support';
+
+  @override
+  String get settingsManageSubscription => 'Manage subscription';
+
+  @override
+  String get linkOpenFailed =>
+      'Couldn\'t open the page. Please check your connection.';
+
+  @override
+  String get settingsRateApp => 'Rate LifeReel';
 }

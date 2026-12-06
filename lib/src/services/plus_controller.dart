@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifereel/l10n/app_localizations.dart';
+import 'package:lifereel/src/services/analytics.dart';
 import 'package:lifereel/src/services/app_settings.dart';
 import 'package:lifereel/src/services/paywall_placement.dart';
 import 'package:lifereel/src/services/qa_plus.dart';
@@ -81,6 +84,7 @@ class PlusController extends StateNotifier<bool> {
       await Purchases.setLogLevel(kDebugMode ? LogLevel.debug : LogLevel.info);
       await Purchases.configure(PurchasesConfiguration(revenueCatApiKey));
       Purchases.addCustomerInfoUpdateListener(_onCustomerInfo);
+      unawaited(_linkFirebase());
       final info = await Purchases.getCustomerInfo();
       await _applyInfo(info);
       await refreshOfferings();
@@ -263,6 +267,15 @@ class PlusController extends StateNotifier<bool> {
     } catch (_) {}
   }
 
+  /// RevenueCat → Firebase integration: lets RevenueCat send trial, renewal
+  /// and cancellation events to Analytics under the same app instance.
+  Future<void> _linkFirebase() async {
+    try {
+      final id = await Analytics.appInstanceId();
+      if (id != null) await Purchases.setFirebaseAppInstanceId(id);
+    } catch (_) {}
+  }
+
   Future<void> setDebugLocked(bool locked) async {
     if (!kDebugMode) return;
     _debugLocked = locked;
@@ -287,16 +300,20 @@ class PlusController extends StateNotifier<bool> {
       return l10n.errorStoreNotLinked;
     }
     try {
+      Analytics.log('purchase_start', {'plan': planId});
       final info = await Purchases.purchasePackage(package);
       await _applyInfo(info);
       _publish();
       if (!_entitled) return l10n.errorPurchaseFailed;
+      Analytics.log('purchase_success', {'plan': planId});
       return null;
     } on PlatformException catch (e) {
       final code = PurchasesErrorHelper.getErrorCode(e);
       if (code == PurchasesErrorCode.purchaseCancelledError) {
+        Analytics.log('purchase_cancel', {'plan': planId});
         return null;
       }
+      Analytics.log('purchase_error', {'plan': planId, 'code': code.name});
       return l10n.errorPurchaseFailed;
     } catch (_) {
       return l10n.errorPurchaseFailed;
@@ -326,6 +343,7 @@ class PlusController extends StateNotifier<bool> {
   Future<void> _applyInfo(CustomerInfo info) async {
     final active = info.entitlements.all[plusEntitlementId];
     _entitled = active?.isActive ?? false;
+    Analytics.setUserProperty('plus', _entitled ? '1' : '0');
     try {
       final prefs = await SharedPreferences.getInstance();
       // Mirror only — never trusted alone on cold start.

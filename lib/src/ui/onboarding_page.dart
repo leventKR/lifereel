@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifereel/src/providers.dart';
+import 'package:lifereel/src/services/analytics.dart';
 import 'package:lifereel/src/services/onboarding_prefs.dart';
 import 'package:lifereel/src/services/paywall_placement.dart';
 import 'package:lifereel/src/theme/lifereel_theme.dart';
@@ -40,6 +41,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   Future<void> _finishOnboarding({bool showOffer = true}) async {
     await markOnboardingSeen();
     final placement = await resolvePaywallPlacement();
+    Analytics.log('onboarding_complete', {'skipped_offer': showOffer ? 0 : 1});
     if (!mounted) return;
     // Subscribers (a reinstall, a second device, a gifted plan) never get the
     // onboarding offer: a paywall after paying reads as a double charge.

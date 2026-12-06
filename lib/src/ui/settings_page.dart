@@ -5,6 +5,8 @@ import 'package:lifereel/poc_page.dart';
 import 'package:lifereel/src/providers.dart';
 import 'package:lifereel/src/services/app_settings.dart';
 import 'package:lifereel/src/services/daily_reminder.dart';
+import 'package:lifereel/src/services/legal_links.dart';
+import 'package:lifereel/src/services/review_prompt.dart';
 import 'package:lifereel/src/theme/lifereel_theme.dart';
 import 'package:lifereel/src/ui/friendly_error.dart';
 import 'package:lifereel/src/ui/l10n_ext.dart';
@@ -21,6 +23,14 @@ class SettingsPage extends ConsumerStatefulWidget {
 class _SettingsPageState extends ConsumerState<SettingsPage> {
   bool _seeding = false;
   String? _seedStatus;
+
+  Future<void> _open(Uri uri) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.linkOpenFailed;
+    if (!await openExternal(uri)) {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
+  }
 
   Future<void> _seed() async {
     if (_seeding) return;
@@ -51,6 +61,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final reel = context.reel;
     final l10n = context.l10n;
     final settings = ref.watch(appSettingsProvider);
+    final lang = settings.locale.languageCode;
     ref.watch(plusProvider);
     final locked = ref.read(plusProvider.notifier).debugLocked;
     final layoutHint = settings.layout == CalendarLayout.month
@@ -164,6 +175,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               reason: l10n.plusReasonDiscoverBenefits,
             ),
           ),
+          if (ref.watch(plusProvider))
+            _SettingsTile(
+              title: l10n.settingsManageSubscription,
+              trailing: Icon(Icons.open_in_new, size: 18, color: reel.muted),
+              onTap: () => _open(manageSubscriptionsUri),
+            ),
           const SizedBox(height: 28),
           Text(
             l10n.settingsPrivacyTitle,
@@ -186,6 +203,28 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ),
             ],
           ),
+          const SizedBox(height: 8),
+          _SettingsTile(
+            title: l10n.legalPrivacyPolicy,
+            trailing: Icon(Icons.open_in_new, size: 18, color: reel.muted),
+            onTap: () => _open(privacyPolicyUri(lang)),
+          ),
+          _SettingsTile(
+            title: l10n.legalTermsOfUse,
+            trailing: Icon(Icons.open_in_new, size: 18, color: reel.muted),
+            onTap: () => _open(termsOfUseUri(lang)),
+          ),
+          _SettingsTile(
+            title: l10n.settingsSupport,
+            trailing: Icon(Icons.open_in_new, size: 18, color: reel.muted),
+            onTap: () => _open(supportUri(lang)),
+          ),
+          if (canOpenStoreListing)
+            _SettingsTile(
+              title: l10n.settingsRateApp,
+              trailing: Icon(Icons.star_outline, size: 18, color: reel.muted),
+              onTap: openStoreListing,
+            ),
           const SizedBox(height: 28),
           if (kDebugMode) ...[
             Text(

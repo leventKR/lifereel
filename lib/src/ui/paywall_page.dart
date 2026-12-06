@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifereel/src/providers.dart';
+import 'package:lifereel/src/services/legal_links.dart';
 import 'package:lifereel/src/services/plus_controller.dart';
 import 'package:lifereel/src/theme/lifereel_theme.dart';
 import 'package:lifereel/src/ui/film_grain.dart';
@@ -450,6 +451,9 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                                   ),
                                 ],
                               ),
+                              // Required next to auto-renewing purchases
+                              // (App Store 3.1.2, Play subscriptions policy).
+                              _LegalLinks(compact: compact),
                             ],
                           ),
                         ),
@@ -463,6 +467,62 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
         ],
       ),
     ),
+    );
+  }
+}
+
+/// "Terms of Use · Privacy Policy", small and muted under the actions.
+class _LegalLinks extends StatelessWidget {
+  const _LegalLinks({required this.compact});
+
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final lang = Localizations.localeOf(context).languageCode;
+    final color = Color.lerp(context.reel.muted, context.reel.text, 0.35);
+    final style = TextStyle(
+      fontFamily: 'Figtree',
+      fontSize: 12,
+      color: color,
+      decoration: TextDecoration.underline,
+      decorationColor: color,
+    );
+    final buttonStyle = TextButton.styleFrom(
+      visualDensity: VisualDensity.compact,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      minimumSize: const Size(44, 32),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+
+    Future<void> open(Uri uri) async {
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      final failed = l10n.linkOpenFailed;
+      if (!await openExternal(uri)) {
+        messenger?.showSnackBar(SnackBar(content: Text(failed)));
+      }
+    }
+
+    return Padding(
+      padding: EdgeInsets.only(top: compact ? 0 : 2),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          TextButton(
+            style: buttonStyle,
+            onPressed: () => open(termsOfUseUri(lang)),
+            child: Text(l10n.legalTermsOfUse, style: style),
+          ),
+          Text('·', style: TextStyle(color: color, fontSize: 12)),
+          TextButton(
+            style: buttonStyle,
+            onPressed: () => open(privacyPolicyUri(lang)),
+            child: Text(l10n.legalPrivacyPolicy, style: style),
+          ),
+        ],
+      ),
     );
   }
 }

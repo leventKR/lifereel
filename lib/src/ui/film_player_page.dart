@@ -15,6 +15,7 @@ class FilmPlayerPage extends StatefulWidget {
     required this.path,
     required this.title,
     this.onUpgrade,
+    this.onWatched,
   });
 
   final String path;
@@ -24,6 +25,9 @@ class FilmPlayerPage extends StatefulWidget {
   /// a card offering Plus; otherwise it loops.
   final Future<void> Function(BuildContext context)? onUpgrade;
 
+  /// Called once when playback reaches 85% of the film.
+  final VoidCallback? onWatched;
+
   @override
   State<FilmPlayerPage> createState() => _FilmPlayerPageState();
 }
@@ -32,11 +36,19 @@ class _FilmPlayerPageState extends State<FilmPlayerPage> {
   VideoPlayerController? _controller;
   String? _error;
   bool _ended = false;
+  bool _watched = false;
 
   void _onTick() {
     final c = _controller;
     if (c == null || !mounted) return;
     final v = c.value;
+    if (!_watched &&
+        v.isInitialized &&
+        v.duration > Duration.zero &&
+        v.position.inMilliseconds >= v.duration.inMilliseconds * 0.85) {
+      _watched = true;
+      widget.onWatched?.call();
+    }
     final ended = v.isInitialized &&
         !v.isPlaying &&
         v.duration > Duration.zero &&

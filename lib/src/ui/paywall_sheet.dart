@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifereel/src/providers.dart';
+import 'package:lifereel/src/services/analytics.dart';
 import 'package:lifereel/src/ui/paywall_page.dart';
 
 Future<bool> ensurePlus(
@@ -19,6 +20,9 @@ Future<bool?> showPaywall(
   String? reason,
   bool fromOnboarding = false,
 }) {
+  Analytics.log('paywall_view', {
+    'source': fromOnboarding ? 'onboarding' : 'in_app',
+  });
   return Navigator.of(context).push<bool>(
     PageRouteBuilder<bool>(
       transitionDuration: const Duration(milliseconds: 320),

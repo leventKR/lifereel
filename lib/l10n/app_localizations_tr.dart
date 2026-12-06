@@ -855,7 +855,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get paywallOnboardingCtaNoPrice => '3 gün ücretsiz dene';
+  String get paywallOnboardingCtaNoPrice => '7 gün ücretsiz dene';
 
   @override
   String paywallRegularCtaWithPrice(String price) {
@@ -975,19 +975,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get plusPlanMonthly => 'Aylık';
 
   @override
-  String get plusTrialYearly => '3 gün ücretsiz, sonra yıllık';
+  String get plusTrialYearly => '7 gün ücretsiz, sonra yıllık';
 
   @override
-  String get plusTrialMonthly => '3 gün ücretsiz, sonra aylık';
+  String get plusTrialMonthly => '7 gün ücretsiz, sonra aylık';
 
   @override
   String plusTrialYearlyWithPrice(String price) {
-    return '3 gün ücretsiz, sonra $price/yıl';
+    return '7 gün ücretsiz, sonra $price/yıl';
   }
 
   @override
   String plusTrialMonthlyWithPrice(String price) {
-    return '3 gün ücretsiz, sonra $price/ay';
+    return '7 gün ücretsiz, sonra $price/ay';
   }
 
   @override
@@ -1276,4 +1276,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String addMomentPhotoSemantics(int index, int count) {
     return 'Fotoğraf $index / $count';
   }
+
+  @override
+  String get legalTermsOfUse => 'Kullanım Koşulları';
+
+  @override
+  String get legalPrivacyPolicy => 'Gizlilik Politikası';
+
+  @override
+  String get settingsSupport => 'Yardım ve destek';
+
+  @override
+  String get settingsManageSubscription => 'Aboneliği yönet';
+
+  @override
+  String get linkOpenFailed => 'Sayfa açılamadı. Bağlantını kontrol et.';
+
+  @override
+  String get settingsRateApp => 'LifeReel\'i puanla';
 }

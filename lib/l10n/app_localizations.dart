@@ -1551,7 +1551,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallOnboardingCtaNoPrice.
   ///
   /// In en, this message translates to:
-  /// **'Try 3 days free'**
+  /// **'Try 7 days free'**
   String get paywallOnboardingCtaNoPrice;
 
   /// No description provided for @paywallRegularCtaWithPrice.
@@ -1767,25 +1767,25 @@ abstract class AppLocalizations {
   /// No description provided for @plusTrialYearly.
   ///
   /// In en, this message translates to:
-  /// **'3 days free, then yearly'**
+  /// **'7 days free, then yearly'**
   String get plusTrialYearly;
 
   /// No description provided for @plusTrialMonthly.
   ///
   /// In en, this message translates to:
-  /// **'3 days free, then monthly'**
+  /// **'7 days free, then monthly'**
   String get plusTrialMonthly;
 
   /// No description provided for @plusTrialYearlyWithPrice.
   ///
   /// In en, this message translates to:
-  /// **'3 days free, then {price}/year'**
+  /// **'7 days free, then {price}/year'**
   String plusTrialYearlyWithPrice(String price);
 
   /// No description provided for @plusTrialMonthlyWithPrice.
   ///
   /// In en, this message translates to:
-  /// **'3 days free, then {price}/month'**
+  /// **'7 days free, then {price}/month'**
   String plusTrialMonthlyWithPrice(String price);
 
   /// No description provided for @plusReasonMusic.
@@ -2223,6 +2223,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo {index} of {count}'**
   String addMomentPhotoSemantics(int index, int count);
+
+  /// No description provided for @legalTermsOfUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
+  String get legalTermsOfUse;
+
+  /// No description provided for @legalPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get legalPrivacyPolicy;
+
+  /// No description provided for @settingsSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & support'**
+  String get settingsSupport;
+
+  /// No description provided for @settingsManageSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get settingsManageSubscription;
+
+  /// No description provided for @linkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the page. Please check your connection.'**
+  String get linkOpenFailed;
+
+  /// No description provided for @settingsRateApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate LifeReel'**
+  String get settingsRateApp;
 }
 
 class _AppLocalizationsDelegate

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifereel/l10n/app_localizations.dart';
 import 'package:lifereel/src/providers.dart';
+import 'package:lifereel/src/services/analytics.dart';
 import 'package:lifereel/src/services/app_settings.dart';
 import 'package:lifereel/src/services/onboarding_prefs.dart';
 import 'package:lifereel/src/services/orientation_policy.dart';
@@ -17,6 +18,8 @@ void main() {
     ..maximumSize = 600
     ..maximumSizeBytes = 60 << 20;
   OrientationPolicy.applyInitial();
+  // Not awaited: Firebase must never hold back the first frame.
+  Analytics.start();
   runApp(const ProviderScope(child: LifeReelApp()));
 }
 

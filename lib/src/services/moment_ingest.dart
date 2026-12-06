@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifereel/l10n/app_localizations.dart';
 import 'package:lifereel/src/data/app_database.dart';
 import 'package:lifereel/src/platform/render_api.g.dart';
+import 'package:lifereel/src/services/analytics.dart';
 import 'package:lifereel/src/services/clip_durations.dart';
 import 'package:lifereel/src/services/media_store.dart';
 import 'package:lifereel/src/ui/tr_dates.dart';
@@ -100,7 +101,12 @@ class IngestController extends StateNotifier<Map<String, IngestJob>> {
       );
       final next = Map<String, IngestJob>.from(state)..remove(dayId);
       state = next;
-    } catch (e) {
+      Analytics.log('moment_added', {
+        'kind': isPhoto ? 'photo' : 'video',
+        'photos': isPhoto ? sourcePaths.length : 0,
+      });
+    } catch (e, stack) {
+      Analytics.recordError(e, stack, reason: 'moment_ingest');
       state = {
         ...state,
         dayId: IngestJob(

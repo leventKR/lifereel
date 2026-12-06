@@ -624,7 +624,7 @@
       }
     }
   },
-  "paywallOnboardingCtaNoPrice": "Try 3 days free",
+  "paywallOnboardingCtaNoPrice": "Try 7 days free",
   "paywallRegularCtaWithPrice": "Plus · {price}",
   "@paywallRegularCtaWithPrice": {
     "placeholders": {
@@ -704,9 +704,9 @@
   "errorRestoreFailed": "Restore could not be completed.",
   "plusPlanYearly": "Yearly",
   "plusPlanMonthly": "Monthly",
-  "plusTrialYearly": "3 days free, then yearly",
-  "plusTrialMonthly": "3 days free, then monthly",
-  "plusTrialYearlyWithPrice": "3 days free, then {price}/year",
+  "plusTrialYearly": "7 days free, then yearly",
+  "plusTrialMonthly": "7 days free, then monthly",
+  "plusTrialYearlyWithPrice": "7 days free, then {price}/year",
   "@plusTrialYearlyWithPrice": {
     "placeholders": {
       "price": {
@@ -714,7 +714,7 @@
       }
     }
   },
-  "plusTrialMonthlyWithPrice": "3 days free, then {price}/month",
+  "plusTrialMonthlyWithPrice": "7 days free, then {price}/month",
   "@plusTrialMonthlyWithPrice": {
     "placeholders": {
       "price": {
@@ -1012,5 +1012,11 @@
         "type": "int"
       }
     }
-  }
+  },
+  "legalTermsOfUse": "Terms of Use",
+  "legalPrivacyPolicy": "Privacy Policy",
+  "settingsSupport": "Help & support",
+  "settingsManageSubscription": "Manage subscription",
+  "linkOpenFailed": "Couldn't open the page. Please check your connection.",
+  "settingsRateApp": "Rate LifeReel"
 }
