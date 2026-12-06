@@ -4,14 +4,14 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
-import 'package:lifereel/firebase_options.dart';
 import 'package:lifereel/src/services/qa_plus.dart';
 
 /// Firebase Analytics + Crashlytics behind one switch.
 ///
-/// Everything here is a no-op until `flutterfire configure` has replaced
-/// `lib/firebase_options.dart`, and while [Analytics.start] has not finished,
-/// so callers never need to check. Data collection is off in debug and QA
+/// Firebase reads its settings from the native config files
+/// (`android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist`).
+/// Without them, and while [Analytics.start] has not finished, everything here
+/// is a no-op, so callers never need to check. Data collection is off in debug and QA
 /// builds so test sessions don't pollute the dashboards.
 ///
 /// No advertising ID is collected (see AndroidManifest / Info.plist flags),
@@ -33,9 +33,8 @@ class Analytics {
   static Future<void> start() async {
     if (_ready.isCompleted) return;
     try {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
+      // No options: use the config file bundled with the app.
+      await Firebase.initializeApp();
       final analytics = FirebaseAnalytics.instance;
       final crashlytics = FirebaseCrashlytics.instance;
       await analytics.setAnalyticsCollectionEnabled(_collect);

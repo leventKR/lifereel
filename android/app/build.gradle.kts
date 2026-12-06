@@ -72,6 +72,16 @@ flutter {
     source = "../.."
 }
 
+// Firebase (Analytics + Crashlytics): drop the file from the Firebase console at
+// android/app/google-services.json and these switch on. Without it the app
+// builds and runs with Firebase off.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+} else {
+    logger.warn("android/app/google-services.json missing: Firebase is OFF in this build")
+}
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     val media3 = "1.11.1"

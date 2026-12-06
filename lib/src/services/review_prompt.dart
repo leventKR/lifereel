@@ -7,8 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 const _reviewAskedKey = 'lifereel_review_asked';
 
 /// Numeric App Store ID (App Store Connect → App Information → Apple ID).
-/// Needed only for the "Rate LifeReel" link on iOS:
-/// `--dart-define=APP_STORE_ID=1234567890`
+/// Needed only for the "Rate LifeReel" link on iOS; set in env/app.json.
 const appStoreId = String.fromEnvironment('APP_STORE_ID');
 
 /// Android opens the Play listing by package name; iOS needs [appStoreId].

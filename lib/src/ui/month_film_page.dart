@@ -22,7 +22,6 @@ import 'package:lifereel/src/ui/music_scrubber.dart';
 import 'package:lifereel/src/ui/paywall_sheet.dart';
 import 'package:lifereel/src/ui/share_origin.dart';
 import 'package:lifereel/src/ui/tr_dates.dart';
-import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 
 enum FilmWizardStep { idle, dayCheck, musicPick, rendering }
@@ -144,16 +143,8 @@ class _MonthFilmPageState extends ConsumerState<MonthFilmPage> {
     }
   }
 
-  String _resolvePlay(String dry, MonthRenderStatus status) {
-    final playback = status.playbackPath;
-    if (playback.isNotEmpty && File(playback).existsSync()) return playback;
-    final wm = p.join(
-      p.dirname(dry),
-      '${p.basenameWithoutExtension(dry)}_wm.mp4',
-    );
-    if (File(wm).existsSync()) return wm;
-    return dry;
-  }
+  String _resolvePlay(String dry, MonthRenderStatus status) =>
+      resolveFilmPlayback(dry, status);
 
   Future<String> _filmPath() =>
       lifereelFilmPath('c${widget.channelId}_$_yearMonth.mp4');
@@ -191,6 +182,11 @@ class _MonthFilmPageState extends ConsumerState<MonthFilmPage> {
       await _maybeSoftTeaser();
     } else if (status.state == 'failed') {
       _poll?.cancel();
+      Analytics.recordError(
+        StateError(status.message),
+        null,
+        reason: 'month_render_failed',
+      );
       setState(() => _status = status);
     } else {
       setState(() => _status = status);
@@ -759,7 +755,8 @@ class _MonthFilmPageState extends ConsumerState<MonthFilmPage> {
             const SizedBox(height: 12),
             if (failed || hasErr) ...[
               Text(
-                _error ?? _status?.message ?? l10n.monthFilmRenderErrorMessage,
+                // Native messages aren't localized; they go to Crashlytics.
+                _error ?? l10n.monthFilmRenderErrorMessage,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: context.reel.danger, height: 1.35),
               ),
@@ -775,7 +772,7 @@ class _MonthFilmPageState extends ConsumerState<MonthFilmPage> {
               ),
             ] else ...[
               Text(
-                _status?.message ?? l10n.monthFilmPreparingMessage,
+                l10n.monthFilmPreparingMessage,
                 style: TextStyle(color: context.reel.muted, fontSize: 15),
               ),
               const SizedBox(height: 24),

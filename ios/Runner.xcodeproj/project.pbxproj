@@ -172,8 +172,10 @@
 				97C146EA1CF9000F007C117D /* Sources */,
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
+				A1F0C0DE2E00000000000003 /* Firebase Config */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
+				A1F0C0DE2E00000000000004 /* Crashlytics dSYM Upload */,
 			);
 			buildRules = (
 			);
@@ -284,6 +286,38 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+		};
+		A1F0C0DE2E00000000000003 /* Firebase Config */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Firebase Config";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Firebase: copies ios/Runner/GoogleService-Info.plist into the app if it exists.\n# Without the file the app still builds; Firebase stays off.\nSRC=\"${SRCROOT}/Runner/GoogleService-Info.plist\"\nDEST=\"${BUILT_PRODUCTS_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist\"\nif [ -f \"$SRC\" ]; then\n  cp \"$SRC\" \"$DEST\"\n  echo \"Firebase config bundled\"\nelse\n  rm -f \"$DEST\"\n  echo \"warning: ios/Runner/GoogleService-Info.plist missing - Firebase is OFF in this build\"\nfi\n";
+			showEnvVarsInLog = 0;
+		};
+		A1F0C0DE2E00000000000004 /* Crashlytics dSYM Upload */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Crashlytics dSYM Upload";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Crashlytics: uploads dSYMs for Release/archive builds so crash reports are readable.\n# Never fails the build.\n[ \"$CONFIGURATION\" = \"Release\" ] || exit 0\nPLIST=\"${SRCROOT}/Runner/GoogleService-Info.plist\"\n[ -f \"$PLIST\" ] || exit 0\nTOOL=\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols\"\nif [ ! -x \"$TOOL\" ]; then\n  echo \"warning: Crashlytics upload-symbols not found; dSYMs not uploaded\"\n  exit 0\nfi\n\"$TOOL\" -gsp \"$PLIST\" -p ios \"${DWARF_DSYM_FOLDER_PATH}\" || echo \"warning: dSYM upload failed\"\n";
+			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
 

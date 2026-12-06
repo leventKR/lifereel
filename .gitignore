@@ -49,6 +49,7 @@ app.*.map.json
 
 # Release signing and service credentials
 android/key.properties
+android/.kotlin/
 *.jks
 *.keystore
 !android/app/debug.keystore

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifereel/src/platform/render_api.g.dart';
 import 'package:lifereel/src/providers.dart';
+import 'package:lifereel/src/services/analytics.dart';
 import 'package:lifereel/src/services/film_paths.dart';
 import 'package:lifereel/src/theme/lifereel_theme.dart';
 import 'package:lifereel/src/ui/film_cover.dart';
@@ -15,7 +16,6 @@ import 'package:lifereel/src/ui/music_picker.dart';
 import 'package:lifereel/src/ui/music_scrubber.dart';
 import 'package:lifereel/src/ui/paywall_sheet.dart';
 import 'package:lifereel/src/ui/share_origin.dart';
-import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
 
@@ -152,16 +152,8 @@ class _SpanFilmPageState extends ConsumerState<SpanFilmPage> {
     }
   }
 
-  String _resolvePlay(String dry, MonthRenderStatus status) {
-    final playback = status.playbackPath;
-    if (playback.isNotEmpty && File(playback).existsSync()) return playback;
-    final wm = p.join(
-      p.dirname(dry),
-      '${p.basenameWithoutExtension(dry)}_wm.mp4',
-    );
-    if (File(wm).existsSync()) return wm;
-    return dry;
-  }
+  String _resolvePlay(String dry, MonthRenderStatus status) =>
+      resolveFilmPlayback(dry, status);
 
   void _startPoll() {
     _poll?.cancel();
@@ -189,7 +181,14 @@ class _SpanFilmPageState extends ConsumerState<SpanFilmPage> {
         _wizardStep = SpanWizardStep.idle;
       });
     } else {
-      if (status.state == 'failed') _poll?.cancel();
+      if (status.state == 'failed') {
+        _poll?.cancel();
+        Analytics.recordError(
+          StateError(status.message),
+          null,
+          reason: 'span_render_failed',
+        );
+      }
       setState(() => _status = status);
     }
   }
@@ -731,7 +730,8 @@ class _SpanFilmPageState extends ConsumerState<SpanFilmPage> {
             const SizedBox(height: 12),
             if (failed || hasErr) ...[
               Text(
-                _error ?? _status?.message ?? l10n.spanRenderErrorMessage,
+                // Native messages aren't localized; they go to Crashlytics.
+                _error ?? l10n.spanRenderErrorMessage,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: context.reel.danger, height: 1.35),
               ),
@@ -747,7 +747,7 @@ class _SpanFilmPageState extends ConsumerState<SpanFilmPage> {
               ),
             ] else ...[
               Text(
-                _status?.message ?? l10n.spanPreparingMessage,
+                l10n.spanPreparingMessage,
                 style: TextStyle(color: context.reel.muted, fontSize: 15),
               ),
               const SizedBox(height: 24),

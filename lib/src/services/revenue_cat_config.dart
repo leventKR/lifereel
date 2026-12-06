@@ -1,8 +1,8 @@
 import 'dart:io';
 
-/// RevenueCat public SDK keys. Override at build time:
-/// `--dart-define=REVENUECAT_ANDROID_KEY=goog_xxx`
-/// `--dart-define=REVENUECAT_IOS_KEY=appl_xxx`
+/// RevenueCat public SDK keys, from env/app.json
+/// (`flutter run --dart-define-from-file=env/app.json`).
+/// Public keys are safe to ship and to commit.
 const revenueCatAndroidApiKey = String.fromEnvironment(
   'REVENUECAT_ANDROID_KEY',
   defaultValue: 'goog_REPLACE_ME',
@@ -25,5 +25,7 @@ const plusLifetimeProductId = 'lifereel_plus_lifetime';
 String get revenueCatApiKey =>
     Platform.isIOS ? revenueCatIosApiKey : revenueCatAndroidApiKey;
 
-bool get revenueCatKeyConfigured =>
-    revenueCatApiKey.isNotEmpty && !revenueCatApiKey.contains('REPLACE_ME');
+bool get revenueCatKeyConfigured {
+  final key = revenueCatApiKey.trim();
+  return key.isNotEmpty && !key.contains('REPLACE_ME');
+}

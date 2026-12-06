@@ -1,0 +1,36 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "LifeReel (debug)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define-from-file=env/app.json"
+      ]
+    },
+    {
+      "name": "LifeReel (release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "release",
+      "toolArgs": [
+        "--dart-define-from-file=env/app.json"
+      ]
+    },
+    {
+      "name": "LifeReel (Redmi Note 8, debug)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "deviceId": "a18429bf",
+      "toolArgs": [
+        "--dart-define-from-file=env/app.json"
+      ]
+    }
+  ]
+}

@@ -3,11 +3,15 @@ import 'dart:io';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Where `store/site/` is published (privacy, terms, support pages).
-/// Override at build time: `--dart-define=LEGAL_BASE_URL=https://example.com/lifereel`
-const legalBaseUrl = String.fromEnvironment(
-  'LEGAL_BASE_URL',
-  defaultValue: 'https://lifereel.turtek.com.tr',
-);
+/// Set in env/app.json (`LEGAL_BASE_URL`), passed with `--dart-define-from-file`.
+const _legalBaseUrlDefine = String.fromEnvironment('LEGAL_BASE_URL');
+
+/// Empty in env/app.json means "use the default".
+String get legalBaseUrl {
+  final url = _legalBaseUrlDefine.trim();
+  final base = url.isEmpty ? 'https://lifereel.turtek.com.tr' : url;
+  return base.endsWith('/') ? base.substring(0, base.length - 1) : base;
+}
 
 /// Language-specific pages: `/privacy.html` (EN) and `/tr/privacy.html` (TR).
 Uri legalPageUri(String page, String languageCode) {

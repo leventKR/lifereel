@@ -24,6 +24,27 @@ private final class BackgroundTask {
   }
 }
 
+/// Keeps the screen from auto-locking while a film renders. Auto-lock sends the
+/// app to the background, where iOS stops GPU work (watermark, re-encode) and
+/// the render fails. Counted, so overlapping jobs don't re-enable it early.
+private enum ScreenAwake {
+  private static var holds = 0
+
+  static func acquire() {
+    DispatchQueue.main.async {
+      holds += 1
+      UIApplication.shared.isIdleTimerDisabled = true
+    }
+  }
+
+  static func release() {
+    DispatchQueue.main.async {
+      holds = max(holds - 1, 0)
+      if holds == 0 { UIApplication.shared.isIdleTimerDisabled = false }
+    }
+  }
+}
+
 /// iOS counterpart of android/.../platform/RenderHostApiImpl.kt.
 /// Month/span renders run on a serial queue instead of WorkManager; status is kept in memory.
 final class RenderHostApiImpl: RenderHostApi {
@@ -122,7 +143,9 @@ final class RenderHostApiImpl: RenderHostApi {
     statuses[name] = FilmJob.running
     lock.unlock()
 
+    ScreenAwake.acquire()
     jobQueue.async { [weak self] in
+      defer { ScreenAwake.release() }
       guard let self else { return }
       guard self.isCurrent(name, generation) else { return }
       let bg = BackgroundTask.begin("lifereel.\(name)")
