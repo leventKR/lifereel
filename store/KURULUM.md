@@ -78,7 +78,10 @@ sh tool/ios.sh check        # Mac
 ## 4. Mac'te yarın, sırasıyla
 
 ```bash
-git pull                                   # bu dalı çek
+# Yeni bilgisayarda (main boş; çalışma bu dalda):
+git clone -b fix/qa-persona-findings https://github.com/leventKR/lifereel.git
+cd lifereel
+# Zaten klonluysa: git checkout fix/qa-persona-findings && git pull
 flutter pub get
 # 1) env/app.json'u doldur, GoogleService-Info.plist'i ios/Runner/ içine koy
 sh tool/ios.sh check                       # hepsi OK mi?
